@@ -37,7 +37,7 @@ import { MATH_GENERATORS, mathQuestion } from "../src/kit/math";
 import type { Grade, Question, Subject } from "../src/kit/types";
 import { BOOKS, BONUS_BOOK, WING_BOOK } from "../src/library/books";
 import {
-  FOCUS_TOPICS, FocusCatalog, FocusDeck, MIXED, SUBJECT_CHOICES, SUBJECT_KEY, TOPIC_KEY, classifyTopic, focusFromUrl,
+  FOCUS_TOPICS, FocusCatalog, FocusDeck, MIXED, SUBJECT_CHOICES, SUBJECT_KEY, TOPIC_KEY, classifyTopic, focusFromUrl, inTopic,
   loadFocus, parseStoredFocus, saveFocus, topicsOf, validateFocus, type FocusChoice, type FocusTopicId, type TopicChoice,
 } from "../src/library/focus";
 import { Game, SAVE_KEY, newSave, parseSave, type SaveData } from "../src/library/game";
@@ -473,7 +473,7 @@ function checkDeck(g: Grade, subject: Subject, topic: TopicChoice) {
     const q = deck.draw(false);
     focusDraws++;
     checkQ(q, `focus ${g}/${subject}/${topic}`, subject);
-    if (topic !== "all") check(classifyTopic(q) === topic, () => `focus ${g}/${topic}: drew ${q.standard} "${q.skill}" (${classifyTopic(q)})`);
+    if (topic !== "all") check(inTopic(q, topic), () => `focus ${g}/${topic}: drew ${q.standard} "${q.skill}" (${classifyTopic(q)})`);
     check(!q.passage, () => `focus ${g}/${topic}: drew a passage question`);
   }
 }
@@ -490,7 +490,7 @@ for (const g of GRADES) {
 // Topic picker: arcade ids and parsing.
 check(SUBJECT_CHOICES.map((s) => s.id).join() === "math,science,ela,social,mixed", () => "subject row MATH · SCIENCE · ELA · SOCIAL STUDIES · MIXED");
 check(SUBJECT_CHOICES.find((s) => s.id === "mixed")!.label === "MIXED", () => "MIXED label");
-const MENU_IDS = ["numbers", "factors", "ratios", "fractions", "algebra", "geometry", "life", "earth", "physical", "reading", "phonics", "grammar", "civics", "history", "geography", "economics"];
+const MENU_IDS = ["numbers", "factors", "ratios", "fractions", "algebra", "geometry", "life", "earth", "physical", "waves", "reading", "phonics", "grammar", "civics", "history", "geography", "economics"];
 check(FOCUS_TOPICS.map((t) => t.id).join() === MENU_IDS.join(), () => "topic ids are the arcade menu's");
 const same = (a: FocusChoice | null, b: FocusChoice | null) => JSON.stringify(a) === JSON.stringify(b);
 const url = (q: string, g: Grade = "5") => focusFromUrl(q, g, catalog);
@@ -566,6 +566,38 @@ check(same(parseStoredFocus("wizardry", "x"), MIXED) && same(parseStoredFocus("e
           for (const a of Object.values(q.areas)) if (a.guardian || a.doors.some((d) => d.kind === "question")) checkQ(one.draw(a.subject), `${q.id} ALL ${s} ${g} ${a.id}`, s);
         }
       }
+    }
+    // The Wave Lab: in MIXED every area with a topic asks waves (each wing its own wave skills at grade 6);
+    // a grade without the Waves topic gets the area's subject; one subject chosen still wins.
+    {
+      const wl = QUESTS.find((x) => x.id === "wavelab")!;
+      check(!!wl && wl.wings.every((w) => wl.areas[w].topic === "waves" && (wl.areas[w].skills?.length ?? 0) > 0) && wl.areas[wl.final].topic === "waves", () => "Wave Lab areas ask waves");
+      for (const g of GRADES) {
+        const decks = new mod.LibraryDecks(g, "lost-library-test");
+        const offered = mod.focusCatalog.isAvailable(g, "waves");
+        for (const a of Object.values(wl.areas)) {
+          if (!a.topic) continue;
+          for (let i = 0; i < 12; i++) {
+            const qq = decks.draw(a.subject, a);
+            checkQ(qq, `wavelab MIXED ${g} ${a.id}`, offered ? "science" : a.subject ?? undefined);
+            if (offered) check(inTopic(qq, "waves"), () => `wavelab ${g} ${a.id}: drew ${qq.standard} "${qq.skill}", not waves`);
+            if (g === "6" && a.skills) check(a.skills.includes(qq.skill), () => `wavelab grade 6 ${a.id}: drew skill "${qq.skill}", want ${a.skills}`);
+          }
+        }
+        const one = new mod.LibraryDecks(g, "lost-library-test", { subject: "ela", topic: "all" });
+        check(one.draw("science", wl.areas.light).subject === "ela", () => `wavelab ${g}: choosing ELA should override the wing topic`);
+      }
+      // Grade 6: the whole quest's wings cover every wave skill between them, and enough of each.
+      const sixPool = mod.areaPool(mod.focusCatalog, "6", { topic: "waves" })!;
+      for (const w of wl.wings) {
+        const p = mod.areaPool(mod.focusCatalog, "6", wl.areas[w])!;
+        check(p.length >= 15 && p.length < sixPool.length, () => `wavelab ${w}: grade 6 pool ${p.length} of ${sixPool.length}`);
+      }
+      check(mod.areaPool(mod.focusCatalog, "6", {}) === null, () => "no topic: no area pool");
+      // Areas without a topic are unchanged: Quest 2's Coral Gardens still asks all of science.
+      const sea = QUESTS.find((x) => x.id === "lighthouse")!;
+      const mixedSci = new Set(Array.from({ length: 40 }, () => new mod.LibraryDecks("6", "lost-library-test").draw("science", sea.areas.coral).skill));
+      check(mixedSci.size > 3, () => "Coral Gardens should still ask any science");
     }
     const t = new mod.LibraryDecks("7", "lost-library-test", { subject: "math", topic: "ratios" });
     for (let i = 0; i < 10; i++) check(classifyTopic(t.draw("science")) === "ratios", () => "a topic quest asks that topic in every wing");

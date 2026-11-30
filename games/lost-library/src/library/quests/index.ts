@@ -8,8 +8,9 @@ import { CLOCKWORK } from "./clockwork";
 import { LIGHTHOUSE } from "./lighthouse";
 import { MUSEUM } from "./museum";
 import { VOLCANO } from "./volcano";
+import { WAVELAB } from "./wavelab";
 
-export const QUESTS: QuestDef[] = [LIBRARY, LIGHTHOUSE, CLOCKWORK, VOLCANO, MUSEUM];
+export const QUESTS: QuestDef[] = [LIBRARY, LIGHTHOUSE, CLOCKWORK, VOLCANO, MUSEUM, WAVELAB];
 
 export function questById(id: string | null | undefined): QuestDef | null {
   return QUESTS.find((q) => q.id === id) ?? null;

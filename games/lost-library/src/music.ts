@@ -632,7 +632,112 @@ export const MUSE_SONGS: Record<string, Song> = {
   },
 };
 
-export const SONGS: Record<string, Song> = { town: TOWN_SONG, ...WING_SONGS, guardian: GUARDIAN_SONG, readingRoom: READING_ROOM_SONG, ...SEA_SONGS, ...CLOCK_SONGS, ...VOLC_SONGS, ...MUSE_SONGS };
+/* ---------------------------------------------------------- Quest 6: The Wave Lab */
+
+/** Ripple Point Pier: a breezy, rolling seaside tune in C major (the melody rises and falls like waves). */
+export const WAVE_HUB_SONG: Song = {
+  title: "Ripple Point Breeze",
+  bpm: 112,
+  stepsPerBeat: 2,
+  voices: {
+    lead: { duty: 0.5, volume: 0.15, gate: 0.8, vibrato: { depth: 12, rate: 5, delay: 0.25 } },
+    harmony: { duty: 0.125, volume: 0.06, gate: 0.6 },
+    bass: { volume: 0.42, gate: 0.6 },
+    drums: { volume: 0.22 },
+  },
+  patterns: {
+    a1: "C5 . E5 . G5 . E5 .", a2: "D5 . F5 . A5 . F5 .", a3: "E5 . G5 . C6 - B5 .", a4: "A5 - - . G5 - - .",
+    a5: "F5 . A5 . C6 . A5 .", a6: "E5 . G5 . B5 . G5 .", a7: "D5 . F5 . A5 . B5 .", a8: "C6 - - - . . . .",
+    b1: "A5 . G5 . E5 . C5 .", b2: "F5 . E5 . D5 . C5 .", b3: "E5 . F5 . G5 . A5 .", b4: "G5 - - . E5 - - .",
+    b5: "A5 . C6 . A5 . F5 .", b6: "G5 . B5 . G5 . D5 .", b7: "E5 . G5 . F5 . D5 .", b8: "C5 - - - . . . .",
+    C: "C2 . G2 . C3 . G2 .", Dm: "D2 . A2 . D3 . A2 .", Em: "E2 . B2 . E3 . B2 .", F: "F2 . C3 . F3 . C3 .", G: "G2 . D3 . G3 . D3 .", Am: "A1 . E2 . A2 . E2 .",
+    roll: "k . h h s . h .",
+  },
+  sections: {
+    A: {
+      lead: "@a1 @a2 @a3 @a4 @a5 @a6 @a7 @a8",
+      harmony: "C4+47 -*7 D4+37 -*7 C4+47 -*7 A3+37 -*7 F3+47 -*7 E3+37 -*7 G3+47 -*7 C4+47 -*7",
+      bass: "@C @Dm @C @Am @F @Em @G @C",
+      drums: "@roll",
+    },
+    B: {
+      lead: "@b1 @b2 @b3 @b4 @b5 @b6 @b7 @b8",
+      harmony: "A3+37 -*7 F3+47 -*7 C4+47 -*7 C4+47 -*7 F3+47 -*7 G3+47 -*7 C4+47 -*7 C4+47 -*7",
+      bass: "@Am @F @C @C @F @G @C @C",
+      drums: "@roll",
+    },
+  },
+  order: ["A", "B"],
+};
+
+/** The lab wings: a bubbly, curious experiment tune in A minor with bouncing arpeggios. */
+export const WAVE_WING_SONG: Song = {
+  title: "Making Waves",
+  bpm: 104,
+  stepsPerBeat: 2,
+  voices: {
+    lead: { duty: 0.25, volume: 0.14, gate: 0.6 },
+    harmony: { duty: 0.125, volume: 0.05, gate: 0.5 },
+    bass: { volume: 0.42, gate: 0.45 },
+    drums: { volume: 0.2 },
+  },
+  patterns: {
+    p1: "A4 . C5 . E5 . A5 .", p2: "G5 . E5 . C5 . E5 .", p3: "F5 . A5 . C6 . A5 .", p4: "E5 - - . G#5 - - .",
+    p5: "A5 . B5 . C6 . E5 .", p6: "D5 . F5 . A5 . D6 .", p7: "C6 . B5 . A5 . G#5 .", p8: "A5 - - - . . . .",
+    q1: "C5 . E5 . G5 . C6 .", q2: "B5 . G5 . D5 . G5 .", q3: "A5 . F5 . C5 . F5 .", q4: "E5 - - . B4 - - .",
+    q5: "D5 . F5 . A5 . F5 .", q6: "C5 . E5 . A5 . E5 .", q7: "B4 . D5 . E5 . G#5 .", q8: "A5 - - - . . . .",
+    Am: "A1 . . E2 A1 . . .", G: "G1 . . D2 G1 . . .", F: "F1 . . C2 F1 . . .", E: "E1 . . B1 E1 . . .", Dm: "D2 . . A1 D2 . . .", C: "C2 . . G1 C2 . . .",
+    blip: "k . h . s . h h",
+  },
+  sections: {
+    A: {
+      lead: "@p1 @p2 @p3 @p4 @p5 @p6 @p7 @p8",
+      harmony: "A3+37 -*7 C4+47 -*7 F3+47 -*7 E3+47 -*7 A3+37 -*7 D4+37 -*7 A3+37 -*7 A3+37 -*7",
+      bass: "@Am @C @F @E @Am @Dm @E @Am",
+      drums: "@blip",
+    },
+    B: {
+      lead: "@q1 @q2 @q3 @q4 @q5 @q6 @q7 @q8",
+      harmony: "C4+47 -*7 G3+47 -*7 F3+47 -*7 E3+47 -*7 D4+37 -*7 A3+37 -*7 E3+47 -*7 A3+37 -*7",
+      bass: "@C @G @F @E @Dm @Am @E @Am",
+      drums: "@blip",
+    },
+  },
+  order: ["A", "B"],
+};
+
+export const WAVE_SONGS: Record<string, Song> = {
+  waveHub: WAVE_HUB_SONG,
+  waveLight: {
+    ...WAVE_WING_SONG,
+    title: "Making Waves: Prism Hall",
+    transpose: 2,
+    bpm: 108,
+    voices: { ...WAVE_WING_SONG.voices, lead: { duty: 0.125, volume: 0.15, gate: 0.7, vibrato: { depth: 10, rate: 6, delay: 0.2 } } },
+  },
+  waveSound: {
+    ...WAVE_WING_SONG,
+    title: "Making Waves: Echo Studio",
+    bpm: 100,
+    voices: { ...WAVE_WING_SONG.voices, lead: { duty: 0.5, volume: 0.14, gate: 0.5 }, drums: { volume: 0.28 } },
+  },
+  waveWater: {
+    ...WAVE_WING_SONG,
+    title: "Making Waves: Wave Tank",
+    transpose: 3,
+    bpm: 96,
+    voices: { ...WAVE_WING_SONG.voices, lead: { duty: 0.25, volume: 0.15, gate: 0.8, vibrato: { depth: 18, rate: 3.5, delay: 0.2 } } },
+  },
+  waveBeacon: {
+    ...WAVE_HUB_SONG,
+    title: "Ripple Point Breeze: The Spectrum Beacon",
+    transpose: 2,
+    bpm: 120,
+    voices: { ...WAVE_HUB_SONG.voices, lead: { duty: 0.25, volume: 0.16, gate: 0.8, vibrato: { depth: 12, rate: 5.5, delay: 0.3 } }, drums: { volume: 0.3 } },
+  },
+};
+
+export const SONGS: Record<string, Song> = { town: TOWN_SONG, ...WING_SONGS, guardian: GUARDIAN_SONG, readingRoom: READING_ROOM_SONG, ...SEA_SONGS, ...CLOCK_SONGS, ...VOLC_SONGS, ...MUSE_SONGS, ...WAVE_SONGS };
 export const JINGLES: Record<string, Jingle> = { bookFound: BOOK_FOUND, wingRestored: WING_RESTORED, faint: FAINT };
 
 /** The music for where the player is in a quest (a guardian quiz has its own). */

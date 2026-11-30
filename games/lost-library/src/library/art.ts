@@ -49,6 +49,85 @@ export function drawQuestGuardian(c: Ctx, id: string, px: number, py: number, ti
   const y = py + bob;
   const wig = (k: number, a = 2) => Math.round(Math.sin(time * 4 + k) * a);
   switch (id) {
+    /* ---- The Wave Lab */
+    case "glimmer": {
+      // a firefly with a glowing rainbow tail (grey and dim until she is happy)
+      const glow = happy ? `hsl(${Math.floor(time * 120) % 360}, 90%, 65%)` : "#8a8a9a";
+      for (const [dx, wy] of [[6, 0], [22, 1]] as [number, number][]) oval(c, "rgba(220, 240, 255, 0.75)", px + dx + 2, y + 9 + wig(wy, 2), 7, 4);
+      oval(c, "#3a2a5a", px + 16, y + 13, 7, 6);
+      disc(c, "#3a2a5a", px + 16, y + 6, 5);
+      rect(c, "#3a2a5a", px + 12, y - 1, 1, 4);
+      rect(c, "#3a2a5a", px + 20, y - 1, 1, 4);
+      disc(c, "#ffd23f", px + 12, y - 1, 1.5);
+      disc(c, "#ffd23f", px + 20, y - 1, 1.5);
+      eye(c, px + 11, y + 3, time, 4);
+      eye(c, px + 17, y + 3, time, 4);
+      oval(c, glow, px + 16, y + 24, 8, 7);
+      if (happy) {
+        const cols = ["#e3262f", "#ff8a3d", "#ffd23f", "#2fbf71", "#2456e8", "#b05cff"];
+        cols.forEach((col, i) => rect(c, col, px + 4 + i * 4, y + 31, 3, 1));
+        smile(c, px + 14, y + 9, 4);
+      }
+      return true;
+    }
+    case "squeaks": {
+      // a bat in a lab coat, with big ears and sound arcs
+      const flap = wig(0, 2);
+      rect(c, "#4a3a6a", px + 1, y + 10 + flap, 9, 4);
+      rect(c, "#4a3a6a", px + 22, y + 10 - flap, 9, 4);
+      rect(c, "#4a3a6a", px + 2, y + 14 + flap, 3, 3);
+      rect(c, "#4a3a6a", px + 27, y + 14 - flap, 3, 3);
+      rect(c, "#6a5a8a", px + 9, y + 2, 4, 6);
+      rect(c, "#6a5a8a", px + 19, y + 2, 4, 6);
+      rect(c, "#ff8ab0", px + 10, y + 4, 2, 3);
+      rect(c, "#ff8ab0", px + 20, y + 4, 2, 3);
+      oval(c, "#6a5a8a", px + 16, y + 11, 7, 5);
+      eye(c, px + 11, y + 8, time, 4);
+      eye(c, px + 17, y + 8, time, 4);
+      rect(c, "#f2f4ff", px + 14, y + 14, 1, 2);
+      rect(c, "#f2f4ff", px + 17, y + 14, 1, 2);
+      rect(c, "#f2f4ff", px + 10, y + 16, 12, 12);
+      rect(c, "#c0c8d8", px + 15, y + 16, 2, 12);
+      rect(c, "#2456e8", px + 18, y + 19, 2, 3);
+      if (happy) for (let k = 0; k < 3; k++) rect(c, "#5ff0ff", px + 27 + k * 2, y + 3 + k * 2 - (Math.floor(time * 4) % 2), 1, 6 - k * 2);
+      return true;
+    }
+    case "swell": {
+      // a sea turtle on a surfboard
+      rect(c, "#ffd23f", px + 1, y + 26, 30, 3);
+      rect(c, "#e3262f", px + 1, y + 27, 30, 1);
+      rect(c, "#5aa85a", px + 5, y + 21 + wig(1, 1), 4, 5);
+      rect(c, "#5aa85a", px + 23, y + 21 + wig(2, 1), 4, 5);
+      oval(c, "#3a7a3a", px + 16, y + 18, 11, 7);
+      for (const [dx, dy] of [[10, 16], [16, 14], [22, 16], [13, 20], [19, 20]]) rect(c, "#2a5a2a", px + dx, y + dy, 3, 2);
+      oval(c, "#5aa85a", px + 27, y + 10, 5, 4);
+      eye(c, px + 26, y + 7, time, 4);
+      rect(c, "#1a1030", px + 24, y + 6, 8, 2);
+      if (happy) smile(c, px + 26, y + 12, 5);
+      if (happy) for (let k = 0; k < 4; k++) rect(c, "#bfe8ff", px + 2 + k * 6, y + 30 + (k % 2), 4, 1);
+      return true;
+    }
+    case "static": {
+      // a fuzzy grey cloud of noise that turns into a soft, friendly cloud
+      const base = happy ? "#e8eef8" : "#7a7a8a";
+      for (const [dx, dy, r] of [[8, 16, 8], [16, 11, 9], [24, 16, 8], [12, 21, 7], [21, 21, 7]] as [number, number, number][]) disc(c, base, px + dx, y + dy, r);
+      if (!happy) {
+        for (let i = 0; i < 26; i++) {
+          const h = hash(i, Math.floor(time * 10), 7);
+          rect(c, i % 2 ? "#f2f4ff" : "#2a2a3a", px + 2 + (h % 28), y + 4 + ((h >>> 5) % 24), 1, 1);
+        }
+        rect(c, "#1a1030", px + 10, y + 13, 4, 2);
+        rect(c, "#1a1030", px + 19, y + 13, 4, 2);
+        for (let i = 0; i < 3; i++) rect(c, "#ffd23f", px + 4 + i * 11, y + 28 + ((Math.floor(time * 8) + i) % 3), 2, 1);
+      } else {
+        eye(c, px + 10, y + 12, time);
+        eye(c, px + 18, y + 12, time);
+        smile(c, px + 13, y + 20, 7);
+        blush(c, px + 7, y + 18);
+        blush(c, px + 23, y + 18);
+      }
+      return true;
+    }
     /* ---- The Sunken Lighthouse */
     case "pufferton": {
       for (let i = 0; i < 12; i++) {
@@ -437,6 +516,21 @@ export function drawHelper(c: Ctx, theme: string, px: number, py: number, time: 
     rect(c, "#f2f4ff", px + 3, py + 10, 10, 6);
     rect(c, "#2456e8", px + 7, py + 10, 2, 6);
     rect(c, "#ffd23f", px + 10, py + 12, 1, 1);
+  } else if (theme === "wavelab") {
+    // Professor Ottley, the sea otter scientist (goggles up, lab coat)
+    oval(c, "#8a5a3a", px + 8, py + 6, 6, 5);
+    disc(c, "#8a5a3a", px + 3, py + 2, 2);
+    disc(c, "#8a5a3a", px + 13, py + 2, 2);
+    oval(c, "#d8b890", px + 8, py + 8, 4, 3);
+    rect(c, "#5ff0ff", px + 3, py + 2, 10, 2);
+    rect(c, blink ? "#8a5a3a" : "#1a1030", px + 5, py + 5, 2, 2);
+    rect(c, blink ? "#8a5a3a" : "#1a1030", px + 9, py + 5, 2, 2);
+    rect(c, "#1a1030", px + 7, py + 7, 2, 1);
+    rect(c, "#f2f4ff", px + 6, py + 9, 1, 1);
+    rect(c, "#f2f4ff", px + 9, py + 9, 1, 1);
+    rect(c, "#f2f4ff", px + 3, py + 11, 10, 5);
+    rect(c, "#c0c8d8", px + 7, py + 11, 2, 5);
+    rect(c, "#ff6fb5", px + 10, py + 12, 2, 2);
   } else if (theme === "museum") {
     // Curator Mopsy, the museum mouse (bow tie, big ears)
     disc(c, "#a8a0b8", px + 3, py + 4, 3);
@@ -523,6 +617,31 @@ export function drawPest(c: Ctx, kind: string, px: number, py: number, time: num
       rect(c, "#1a1030", px + 9, py + 9, 1, 2);
       return true;
     }
+    case "gull": {
+      // a friendly seagull, waddling
+      const step = wob > 0 ? 1 : 0;
+      oval(c, "#f2f4ff", px + 8, py + 9, 5, 4);
+      disc(c, "#f2f4ff", px + 12, py + 5, 3);
+      rect(c, "#a8b0c8", px + 4, py + 7, 6, 3);
+      rect(c, "#ffd23f", px + 14, py + 5, 3, 1);
+      rect(c, "#1a1030", px + 12, py + 4, 1, 1);
+      rect(c, "#ff8a3d", px + 6 + step, py + 13, 1, 2);
+      rect(c, "#ff8a3d", px + 9 - step, py + 13, 1, 2);
+      return true;
+    }
+    case "static": {
+      // a fizzy static spark: a jittery zigzag ball with a cheeky face
+      const j = Math.round(wob);
+      disc(c, "#c0c8d8", px + 8 + j, py + 8, 5);
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2 + time * 3;
+        rect(c, i % 2 ? "#ffd23f" : "#5ff0ff", px + 8 + j + Math.cos(a) * 7 - 1, py + 8 + Math.sin(a) * 7 - 1, 2, 2);
+      }
+      rect(c, "#1a1030", px + 6 + j, py + 7, 1, 2);
+      rect(c, "#1a1030", px + 10 + j, py + 7, 1, 2);
+      rect(c, "#1a1030", px + 7 + j, py + 11, 3, 1);
+      return true;
+    }
     case "wisp": {
       const b = Math.round(wob * 1.5);
       c.fillStyle = "rgba(230, 255, 245, 0.9)";
@@ -543,7 +662,7 @@ export function drawPest(c: Ctx, kind: string, px: number, py: number, time: num
   return false;
 }
 
-/** The "poof" when a pest is tidied, by theme: bubbles, springs, sparks, giggles, or the library's stars. */
+/** The "poof" when a pest is tidied, by theme: bubbles, springs, sparks, giggles, rainbow dots, or the library's stars. */
 export function drawPoof(c: Ctx, theme: string, cx: number, cy: number, t: number) {
   const r = 2 + t * 22;
   for (let i = 0; i < 8; i++) {
@@ -566,6 +685,8 @@ export function drawPoof(c: Ctx, theme: string, cx: number, cy: number, t: numbe
       rect(c, i % 2 ? "#ffd23f" : "#ff5a1f", x - 1, y - 1, 2, 2);
     } else if (theme === "museum") {
       rect(c, i % 2 ? "#ff8ad8" : "#8affc1", x - 1, y - 1, 3, 3);
+    } else if (theme === "wavelab") {
+      rect(c, ["#e3262f", "#ff8a3d", "#ffd23f", "#2fbf71", "#2456e8", "#b05cff"][i % 6], x - 1, y - 1, 3, 3);
     } else rect(c, i % 2 ? "#ffd23f" : "#f2f4ff", x - 1, y - 1, 3, 3);
   }
 }
@@ -593,6 +714,13 @@ export function drawCrate(c: Ctx, theme: string, px: number, py: number) {
     rect(c, "#b8aaa8", px + 3, py + 4, 5, 3);
     rect(c, "#6a5a58", px + 9, py + 9, 4, 3);
     rect(c, "#5a4a48", px + 2, py + 12, 12, 2);
+  } else if (theme === "wavelab") {
+    // a lab crate with a little wave painted on it
+    rect(c, "#1a2456", px + 1, py + 1, 14, 14);
+    rect(c, "#c0c8d8", px + 2, py + 2, 12, 12);
+    rect(c, "#a8b0c8", px + 2, py + 2, 12, 1);
+    for (let i = 0; i < 5; i++) rect(c, "#2456e8", px + 3 + i * 2, py + 7 + (i % 2 ? 1 : -1), 2, 1);
+    rect(c, "#a8b0c8", px + 2, py + 13, 12, 1);
   } else if (theme === "museum") {
     rect(c, "#3a2a10", px + 1, py + 1, 14, 14);
     rect(c, "#d8b878", px + 2, py + 2, 12, 12);

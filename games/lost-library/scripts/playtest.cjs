@@ -19,7 +19,7 @@
  * Question Door is answered by tapping; no sideways scroll at 390px and on the title at 360px.
  * Topic links: ?topic=history picks Social Studies -> History, ?topic=math-mix picks ALL MATH, and without
  * ?grade= the title shows its own K-12 grade picker.
- * Choose your quest (desktop, grade 5, keyboard): the picker shows five quest cards (title, live preview,
+ * Choose your quest (desktop, grade 5, keyboard): the picker shows six quest cards (title, live preview,
  * progress, START / CONTINUE / NEW); a Lost Library save is made first; then each new quest is started
  * from its card, Pip walks from the hub through the first wing's gate, bumps its Question Door, answers
  * it wrong (stays shut, no heart lost, a new question of the wing's subject) then right (opens), walks
@@ -453,7 +453,7 @@ async function topicLink(browser) {
   return problems;
 }
 
-const NEW_QUESTS = ["lighthouse", "clockwork", "volcano", "museum"];
+const NEW_QUESTS = ["lighthouse", "clockwork", "volcano", "museum", "wavelab"];
 
 /** What the playtest needs to know about the running quest. */
 const questInfo = (page) =>
@@ -481,10 +481,10 @@ async function questsDesktop(browser) {
   await page.reload({ waitUntil: "load" });
   await page.waitForFunction(() => !!window.__ll);
   const cards = page.locator(".ll-quest");
-  if ((await cards.count()) !== 5) problems.push(`quest picker shows ${await cards.count()} quests, want 5`);
+  if ((await cards.count()) !== 6) problems.push(`quest picker shows ${await cards.count()} quests, want 6`);
   const ids = await page.evaluate(() => window.__ll.quests);
   if (ids.join() !== ["library", ...NEW_QUESTS].join()) problems.push(`quest order ${ids}`);
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 6; i++) {
     const card = cards.nth(i);
     const title = await card.locator(".ll-qtitle").innerText();
     if (title.length < 8) problems.push(`card ${i}: no title`);
@@ -644,7 +644,7 @@ async function questsPhone(browser) {
   await page.evaluate(() => localStorage.clear());
   await page.reload({ waitUntil: "load" });
   await page.waitForFunction(() => !!window.__ll);
-  if ((await page.locator(".ll-quest").count()) !== 5) problems.push("phone: quest picker should show 5 quests");
+  if ((await page.locator(".ll-quest").count()) !== 6) problems.push("phone: quest picker should show 6 quests");
   if (!(await noSideways(page))) problems.push("390px: sideways scroll on the quest picker");
   await toggles(page, problems, "phone picker");
   for (const id of NEW_QUESTS) {

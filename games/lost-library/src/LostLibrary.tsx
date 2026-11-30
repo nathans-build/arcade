@@ -228,7 +228,8 @@ export default function LostLibrary() {
     const decks = decksRef.current;
     if (!decks) return;
     releaseHeld();
-    const q = decks.draw(subjectHere());
+    const g = gameRef.current;
+    const q = decks.draw(subjectHere(), g?.area);
     setQuiz({ kind, ...extra, q, picked: null, done: false });
     if (readAloudRef.current) speakQuestion(q.prompt, q.choices);
   }, [releaseHeld, subjectHere]);
@@ -1136,7 +1137,7 @@ function TitleScreen({
         <div className="ll-sub ll-pixel">SPIDERBEN10'S ARCADE · K–12 · NC STANDARDS</div>
         <div className="ll-help ll-story">
           You are <span className="y">{HERO}</span>, junior page-keeper, with a trusty <span className="c">feather duster</span> and a{" "}
-          <span className="y">lantern</span>. Five adventures are waiting: pick one, explore its {pick.terms.wings}, solve puzzles and answer questions to set things right!
+          <span className="y">lantern</span>. Six adventures are waiting: pick one, explore its {pick.terms.wings}, solve puzzles and answer questions to set things right!
         </div>
 
         {fromArcade ? (

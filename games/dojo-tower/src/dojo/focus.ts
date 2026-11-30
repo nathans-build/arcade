@@ -2,6 +2,7 @@ import { mathGradeFor } from "../kit/adaptive";
 import { GRADES, gradeShort } from "../kit/grades";
 import { MATH_GENERATORS, mathQuestion } from "../kit/math";
 import type { Grade, Question, Subject } from "../kit/types";
+import { WAVES, isWaveItem } from "./waves";
 import { CIVICS } from "./civics";
 import { FORCES } from "./forces";
 import { bandOf } from "./qmake";
@@ -28,7 +29,7 @@ import { bandOf } from "./qmake";
 export type FocusSubject = Subject;
 export type FocusTopicId =
   | "numbers" | "factors" | "ratios" | "fractions" | "algebra" | "geometry"
-  | "life" | "earth" | "physical"
+  | "life" | "earth" | "physical" | "waves"
   | "reading" | "phonics" | "grammar"
   | "civics" | "history" | "geography" | "economics";
 
@@ -58,6 +59,7 @@ export const FOCUS_TOPICS: FocusTopic[] = [
   { id: "life", subject: "science", label: "Life science", tag: "LIFE SCIENCE" },
   { id: "earth", subject: "science", label: "Earth & space science", tag: "EARTH SCIENCE" },
   { id: "physical", subject: "science", label: "Physical science", tag: "PHYSICAL SCIENCE" },
+  { id: "waves", subject: "science", label: "Waves: light, sound & water", tag: "WAVES" },
   { id: "reading", subject: "ela", label: "Reading", tag: "READING" },
   { id: "phonics", subject: "ela", label: "Phonics & spelling", tag: "PHONICS & SPELLING" },
   { id: "grammar", subject: "ela", label: "Grammar & words", tag: "GRAMMAR & WORDS" },
@@ -122,6 +124,16 @@ export function classifyTopic(q: Pick<Question, "subject" | "standard" | "skill"
     }
   }
   return null;
+}
+
+/**
+ * True when a question belongs to a focus topic. Every topic but one is its classifyTopic() result.
+ * "waves" cuts across the others: a kit wave item (sound, light, water or seismic waves; waves.ts)
+ * stays in Physical science and is ALSO in Waves, and the grade 6 waves set is only in Waves.
+ */
+export function inTopic(q: Pick<Question, "subject" | "standard" | "skill">, topic: FocusTopicId): boolean {
+  if (topic === "waves") return isWaveItem(q);
+  return classifyTopic(q) === topic;
 }
 
 function mathTopic(p: string[], skill: string): FocusTopicId | null {
@@ -275,6 +287,10 @@ export class FocusCatalog {
   private ownItems(grade: Grade, topic: FocusTopicId): Question[] {
     const t = focusTopic(topic);
     if (t.subject === "math") return [];
+    if (topic === "waves") {
+      // The kit's wave items plus the grade 6 waves set (waves.ts), which only this topic uses.
+      return [...this.subjectItems(grade, "science"), ...WAVES.filter((q) => q.grade === grade)].filter((q) => inTopic(q, "waves"));
+    }
     return this.subjectItems(grade, t.subject).filter((q) => classifyTopic(q) === topic);
   }
 
@@ -340,7 +356,7 @@ export const TOPIC_KEY = "arcade.dojo-tower.topic";
 
 export const SUBJECT_CHOICES: { id: DojoSubject; label: string; note: string }[] = [
   { id: "math", label: "MATH", note: "Numbers, shapes & more" },
-  { id: "science", label: "SCIENCE", note: "Life, Earth & physical" },
+  { id: "science", label: "SCIENCE", note: "Life, Earth, physical & waves" },
   { id: "ela", label: "ELA", note: "Reading & writing" },
   { id: "social", label: "SOCIAL STUDIES", note: "Civics, history & more" },
   { id: "mixed", label: "MIXED", note: "A new subject each floor" },

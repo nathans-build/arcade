@@ -24,7 +24,8 @@
 import { GRADES } from "../src/kit/grades";
 import type { Grade, Question } from "../src/kit/types";
 import { CIVICS } from "../src/dojo/civics";
-import { ALL_BOSSES, MIXED_ROSTER, ROSTERS, lineOf, topicSubject, towerPlan, type Boss } from "../src/dojo/bosses";
+import { ALL_BOSSES, MIXED_ROSTER, ROSTERS, WAVES_ROSTER, lineOf, rosterFor, topicSubject, towerPlan, type Boss } from "../src/dojo/bosses";
+import { WAVES, WAVE_SKILLS, isWaveItem } from "../src/dojo/waves";
 import { FLOOR_THEMES } from "../src/dojo/floors";
 import { FORCES, FORCE_SKILL } from "../src/dojo/forces";
 import { QUICK_CHOICE, QUICK_PROMPT, bandOf, type Band } from "../src/dojo/qmake";
@@ -37,7 +38,7 @@ import { MATH_GENERATORS, mathQuestion } from "../src/kit/math";
 import type { Subject } from "../src/kit/types";
 import {
   FOCUS_SUBJECTS, FOCUS_TOPICS, FocusCatalog, FocusDeck, MIN_DISTINCT, MIXED, SUBJECT_CHOICES, SUBJECT_KEY, TOPIC_KEY,
-  classifyTopic, focusFromUrl, focusLabel, focusTag, gradeRangeNote, loadFocus, loadStoredTopic, mathHasVariety,
+  classifyTopic, focusFromUrl, inTopic, focusLabel, focusTag, gradeRangeNote, loadFocus, loadStoredTopic, mathHasVariety,
   mathSourceGrade, parseStoredFocus, refocusSavedForGrade, saveFocus, topicForSubject, topicsOf, validateFocus,
   type FocusChoice, type FocusTopicId, type TopicChoice,
 } from "../src/dojo/focus";
@@ -683,7 +684,7 @@ function placeEnemy(sim: DojoSim, kind: "ninja" | "blob" | "thrower" | "scroll",
     check(L.size >= 1.25 && L.size <= 1.85, () => `${b.id}: size ${L.size}`);
     for (const t of b.topics) check(FOCUS_TOPICS.find((x) => x.id === t)?.subject === b.subject, () => `${b.id}: topic ${t} is not ${b.subject}`);
   }
-  check(ALL_BOSSES.length === 42, () => `${ALL_BOSSES.length} masters (want 4 × 10 + Grand Inkmaster + the MIXED final)`);
+  check(ALL_BOSSES.length === 52, () => `${ALL_BOSSES.length} masters (want 4 × 10 + Grand Inkmaster + the MIXED final + 10 Waves masters)`);
   // Looks: every two masters differ clearly (at least 3 of body / head / hat / prop / outfit colour / size / sprite).
   const sig = (b: Boss) => [b.look.sprite ?? "-", b.look.body, b.look.head, b.look.hat, b.look.prop, b.look.robe, b.look.size.toFixed(2)];
   for (let i = 0; i < ALL_BOSSES.length; i++) {
@@ -695,7 +696,7 @@ function placeEnemy(sim: DojoSim, kind: "ninja" | "blob" | "thrower" | "scroll",
     }
   }
   // Rosters
-  for (const [subj, roster] of Object.entries(ROSTERS)) {
+  for (const [subj, roster] of [...Object.entries(ROSTERS), ["science", WAVES_ROSTER] as [string, Boss[]]]) {
     check(roster.length === FLOORS && new Set(roster).size === FLOORS, () => `${subj}: ten different masters`);
     check(roster.every((b) => b.subject === subj), () => `${subj}: a master from another subject`);
     check(new Set(roster.map((b) => b.look.prop)).size === FLOORS, () => `${subj}: every master holds a different prop`);
@@ -722,11 +723,11 @@ function placeEnemy(sim: DojoSim, kind: "ninja" | "blob" | "thrower" | "scroll",
       check(new Set(plan.map((f) => f.boss.id)).size === FLOORS, () => `${label}: masters repeat`);
       check(plan.every((f) => f.boss.subject === sub.id), () => `${label}: ${plan.filter((f) => f.boss.subject !== sub.id).map((f) => f.boss.name)} not ${sub.id}`);
       check(plan.every((f) => !MIXED_ROSTER.slice(4, 5).includes(f.boss) && f.boss.id !== "skybrush"), () => `${label}: a MIXED-only master leaked in`);
-      check(plan[FLOORS - 1].boss === ROSTERS[sub.id][FLOORS - 1], () => `${label}: floor 10 should be the grand master`);
+      check(plan[FLOORS - 1].boss === rosterFor(sub.id, ch.subject === "mixed" ? "all" : ch.topic)[FLOORS - 1], () => `${label}: floor 10 should be the grand master`);
       check(plan.every((f) => f.hall === f.boss.hall), () => `${label}: floor names should follow the masters`);
       if (ch.subject !== "mixed" && ch.topic !== "all") {
         const t = ch.topic;
-        const fit = ROSTERS[sub.id].slice(0, -1).filter((b) => b.topics.includes(t)).length;
+        const fit = rosterFor(sub.id, t).slice(0, -1).filter((b) => b.topics.includes(t)).length;
         check(plan.slice(0, fit).every((f) => f.boss.topics.includes(t)), () => `${label}: topic masters should come first`);
         check(fit >= 1, () => `${label}: no master knows ${t}`);
       }
@@ -735,6 +736,14 @@ function placeEnemy(sim: DojoSim, kind: "ninja" | "blob" | "thrower" | "scroll",
   check(towerPlan({ subject: "math", topic: "ratios" })[0].boss.name === "RANGER RATIO", () => "Ratios & rates opens with Ranger Ratio");
   check(towerPlan({ subject: "math", topic: "all" })[0].boss.name === "ABACUS OX", () => "ALL MATH opens with Abacus Ox");
   check(towerPlan({ subject: "science", topic: "all" })[0].boss.name === "DOCTOR MOMENTUM", () => "ALL SCIENCE opens with Doctor Momentum");
+  // Waves: its own ten masters, all wave experts; nobody else meets them.
+  const wavePlan = towerPlan({ subject: "science", topic: "waves" });
+  check(wavePlan.map((f) => f.boss.id).join() === WAVES_ROSTER.map((b) => b.id).join(), () => `Waves plan: ${wavePlan.map((f) => f.boss.name)}`);
+  check(wavePlan[0].boss.name === "CAPTAIN CREST" && wavePlan[FLOORS - 1].boss.name === "PROFESSOR SPECTRUM", () => "Waves opens with Captain Crest, ends with Professor Spectrum");
+  check(WAVES_ROSTER.every((b) => b.topics.join() === "waves" && !ROSTERS.science.includes(b)), () => "Waves masters know waves only and are not in the science roster");
+  for (const ch of [MIXED, { subject: "science", topic: "all" }, { subject: "science", topic: "physical" }] as FocusChoice[]) {
+    check(towerPlan(ch).every((f) => !WAVES_ROSTER.includes(f.boss)), () => `${JSON.stringify(ch)} met a Waves master`);
+  }
   // The sim uses the plan it is given (and MIXED by default).
   const ms = new DojoSim("g35", { plan: towerPlan({ subject: "math", topic: "all" }) });
   check(ms.info.boss.subject === "math" && ms.info.hall === "NUMBER DOJO", () => "sim uses the given plan");
@@ -764,7 +773,7 @@ const gi = (g: Grade) => GRADES.indexOf(g);
 // Topic ids are the arcade menu's.
 const MENU_IDS: Record<string, string[]> = {
   math: ["numbers", "factors", "ratios", "fractions", "algebra", "geometry"],
-  science: ["life", "earth", "physical"],
+  science: ["life", "earth", "physical", "waves"],
   ela: ["reading", "phonics", "grammar"],
   social: ["civics", "history", "geography", "economics"],
 };
@@ -772,7 +781,7 @@ check(FOCUS_SUBJECTS.map((s) => s.id).join() === "math,science,ela,social", () =
 for (const [subj, list] of Object.entries(MENU_IDS)) {
   check(topicsOf(subj as Subject).map((t) => t.id).join() === list.join(), () => `${subj} topic ids: ${topicsOf(subj as Subject).map((t) => t.id)}`);
 }
-check(FOCUS_TOPICS.length === 16, () => "16 focus topics");
+check(FOCUS_TOPICS.length === 17, () => "17 focus topics");
 check(SUBJECT_KEY === "arcade.dojo-tower.subject" && TOPIC_KEY === "arcade.dojo-tower.topic", () => "storage keys");
 check(SUBJECT_CHOICES.map((s) => s.id).join() === "math,science,ela,social,mixed" && SUBJECT_CHOICES.every((s) => s.note.length > 3), () => "subject row");
 
@@ -833,7 +842,7 @@ function checkDeck(g: Grade, subject: Subject, topic: TopicChoice) {
     focusDraws++;
     const where = `focus ${g}/${subject}/${topic} #${i} ${q.id} ${q.standard} "${q.prompt.slice(0, 40)}"`;
     if (topic === "all") check(q.subject === subject, () => `${where}: subject ${q.subject}`);
-    else check(classifyTopic(q) === topic, () => `${where}: classified ${classifyTopic(q)}`);
+    else check(inTopic(q, topic), () => `${where}: classified ${classifyTopic(q)}`);
     check(q.choices.length === 4 && q.choices.every((c) => typeof c === "string" && c.trim().length > 0), () => `${where}: needs 4 non-empty choices`);
     // Exact strings: capitalization items ("Lake Erie" / "lake erie") differ only by case on purpose.
     check(new Set(q.choices.map((c) => c.trim())).size === 4, () => `${where}: choices not unique: ${q.choices.join(" | ")}`);
@@ -860,7 +869,7 @@ for (const g of GRADES) {
       const seen = new Set<string>();
       for (let i = 0; i < 400; i++) {
         const q = mathQuestion(g);
-        if (classifyTopic(q) === t.id) seen.add(q.prompt);
+        if (inTopic(q, t.id)) seen.add(q.prompt);
       }
       check(seen.size < MIN_DISTINCT, () => `${g}/${t.id} not offered but grade ${g} math made ${seen.size} different questions`);
     } else {
@@ -892,7 +901,7 @@ check(gradeRangeNote(["4"]) === "Grade 4" && gradeRangeNote([]) === "Not availab
 {
   const empty = new FocusCatalog(() => []);
   // With no kit banks, only math and Dojo Tower's own civics and forces sets remain.
-  check(empty.available("5").every((t) => FOCUS_TOPICS.find((x) => x.id === t)!.subject === "math" || t === "civics" || t === "physical"), () => `empty banks offer ${empty.available("5")}`);
+  check(empty.available("5").every((t) => FOCUS_TOPICS.find((x) => x.id === t)!.subject === "math" || t === "civics" || t === "physical" || t === "waves"), () => `empty banks offer ${empty.available("5")}`);
   const v = validateFocus({ subject: "ela", topic: "reading" }, "5", empty);
   check(v.subject === "ela" && v.topic === "all", () => "a topic the grade lacks falls back to ALL <SUBJECT>");
   const t0 = Date.now();
@@ -992,14 +1001,14 @@ check(gradeRangeNote(["4"]) === "Grade 4" && gradeRangeNote([]) === "Not availab
       check(mod.focusCatalog.available(g).join() === offeredAt.get(g)!.join(), () => `real catalog at ${g}: ${mod.focusCatalog.available(g)} vs ${offeredAt.get(g)}`);
     }
     // FOCUS through TopicDecks: every floor, boss or scroll, draws the topic (dealt: answer still right).
-    const runs: [Grade, Subject, TopicChoice][] = [["7", "math", "ratios"], ["4", "social", "civics"], ["1", "ela", "phonics"], ["10", "science", "life"], ["5", "science", "all"], ["8", "math", "all"], ["3", "social", "all"]];
+    const runs: [Grade, Subject, TopicChoice][] = [["7", "math", "ratios"], ["4", "social", "civics"], ["1", "ela", "phonics"], ["10", "science", "life"], ["6", "science", "waves"], ["5", "science", "all"], ["8", "math", "all"], ["3", "social", "all"]];
     for (const [g, subject, topic] of runs) {
       const decks = new mod.TopicDecks(g, "dojo-tower-test", { subject, topic });
       for (const floor of towerPlan({ subject, topic })) {
         for (const quick of [false, true]) {
           const q = decks.draw(floor.topic, quick);
           if (topic === "all") check(q.subject === subject, () => `ALL ${subject} ${g} floor ${floor.n} drew ${q.subject}`);
-          else check(classifyTopic(q) === topic, () => `FOCUS ${g}/${topic} floor ${floor.n} drew ${q.standard}`);
+          else check(inTopic(q, topic), () => `FOCUS ${g}/${topic} floor ${floor.n} drew ${q.standard}`);
           check(q.answer >= 0 && q.answer < 4 && new Set(q.choices).size === 4, () => `FOCUS ${g}/${topic}: bad dealt question`);
         }
       }
@@ -1010,6 +1019,41 @@ check(gradeRangeNote(["4"]) === "Grade 4" && gradeRangeNote([]) === "Not availab
   } finally {
     await server.close();
   }
+}
+
+/* ------------------------------------------------------------ waves (grade 6, docs/science6-waves.md) */
+{
+  const seenIds = new Set<string>();
+  const seenPrompts = new Set<string>();
+  for (const q of WAVES) {
+    const w = `${q.id} "${q.prompt.slice(0, 40)}"`;
+    check(!seenIds.has(q.id) && /^sci-g6-wave-\d\d$/.test(q.id), () => `${w}: id`);
+    seenIds.add(q.id);
+    check(!seenPrompts.has(q.prompt), () => `${w}: repeated prompt`);
+    seenPrompts.add(q.prompt);
+    check(q.subject === "science" && q.grade === "6" && /^PS\.6\.3(\.1)?$/.test(q.standard), () => `${w}: subject/grade/standard ${q.standard}`);
+    check((WAVE_SKILLS as readonly string[]).includes(q.skill), () => `${w}: skill ${q.skill}`);
+    check(q.answer === 0 && q.choices.length === 4 && new Set(q.choices.map((c) => c.trim().toLowerCase())).size === 4, () => `${w}: choices`);
+    check(q.choices.every((c) => c.trim().length > 0 && c.length <= 24), () => `${w}: choice too long`);
+    check(q.prompt.length <= 140 && q.explanation.length >= 20 && q.explanation.length <= 220, () => `${w}: prompt/explanation length`);
+    check(!!q.quick === (q.prompt.length <= QUICK_PROMPT && q.choices.every((c) => c.length <= QUICK_CHOICE)), () => `${w}: quick flag`);
+    check(!q.passage && isWaveItem(q), () => `${w}: passage / not a wave item`);
+  }
+  check(WAVES.length >= 60, () => `only ${WAVES.length} wave items`);
+  for (const sk of WAVE_SKILLS) check(WAVES.filter((q) => q.skill === sk).length >= 6, () => `waves skill ${sk} needs at least 6 items`);
+  check(WAVES.filter((q) => q.quick).length >= 30, () => "waves: at least 30 quick items for gold scrolls");
+  // Grade 6 Waves draws the whole set plus the kit's grade 6 wave items; other science stays as it was.
+  check(offeredAt.get("6")!.includes("waves") && offeredAt.get("7")!.includes("waves"), () => "Waves offered at grades 6 and 7");
+  const pool6 = catalog.writtenPool("6", "waves");
+  check(WAVES.every((q) => pool6.some((p) => p.prompt === q.prompt)), () => "every waves item is in the grade 6 Waves pool");
+  check(pool6.every((q) => isWaveItem(q)), () => "the Waves pool is all waves");
+  for (const t of ["all", "physical"] as TopicChoice[]) {
+    const pool = t === "all" ? catalog.subjectPool("6", "science") : catalog.writtenPool("6", "physical");
+    check(!pool.some((q) => q.id.startsWith("sci-g6-wave-")), () => `grade 6 ${t} science should not include the waves set`);
+  }
+  check(inTopic({ subject: "science", standard: "PS.4.3.1", skill: "Reflection" }, "waves") && inTopic({ subject: "science", standard: "PS.4.3.1", skill: "Reflection" }, "physical"),
+    () => "a kit light item is in both Physical science and Waves");
+  check(!inTopic({ subject: "science", standard: "LS.6.1.1", skill: "Photosynthesis" }, "waves"), () => "photosynthesis is not waves");
 }
 
 console.log(`${checks} checks, ${failures} failures`);

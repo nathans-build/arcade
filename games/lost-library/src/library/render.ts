@@ -349,6 +349,7 @@ const GAP: Record<Theme, [string, string]> = {
   clock: ["#08080f", "#3a3a50"],
   volcano: ["#a8280c", "#ff8a3d"],
   museum: ["#140f22", "#3a2f5a"],
+  wavelab: ["#081634", "#2a4a8a"],
 };
 
 function gap(c: Ctx, g: Game, px: number, py: number, tx: number, ty: number) {
@@ -362,6 +363,11 @@ function gap(c: Ctx, g: Game, px: number, py: number, tx: number, ty: number) {
     return;
   }
   if (g.tile(tx, ty - 1) !== "_") rect(c, rim, px, py, T, 3);
+  if (g.q.theme === "wavelab" && hash(tx, ty, 2) % 3 === 0) {
+    // faint light glints far below
+    const col = ["#ff6fb5", "#ffd23f", "#5ff0ff"][hash(tx, ty, 9) % 3];
+    rect(c, col, px + 2 + (hash(tx, ty, 6) % 12), py + 6 + (hash(ty, tx, 6) % 8), 1, 1);
+  }
   if (g.q.theme === "sea" && hash(tx, ty, 2) % 3 === 0) rect(c, "#1a4a6a", px + (hash(tx, ty, 6) % 12) + 2, py + 6 + (hash(ty, tx, 6) % 8), 2, 2);
   if (g.q.theme === "clock" && hash(tx, ty, 2) % 4 === 0) {
     const gx = px + 4 + (hash(tx, ty, 6) % 8);
@@ -382,7 +388,7 @@ function water(c: Ctx, theme: Theme, px: number, py: number, tx: number, ty: num
     rect(c, "#ffd23f", px + 6 + (hash(ty, tx) % 5), py + 11, 3, 1);
     return;
   }
-  const [base, wave] = theme === "sea" ? ["#1a6aa8", "#3a8fcf"] : theme === "museum" ? ["#5aa8e8", "#9ad0ff"] : ["#1f5fbf", "#3a7fdf"];
+  const [base, wave] = theme === "sea" ? ["#1a6aa8", "#3a8fcf"] : theme === "museum" ? ["#5aa8e8", "#9ad0ff"] : theme === "wavelab" ? ["#2a7ac8", "#8ae0ff"] : ["#1f5fbf", "#3a7fdf"];
   rect(c, base, px, py, T, T);
   rect(c, wave, px + 2 + (hash(tx, ty) % 6), py + 5, 5, 1);
   rect(c, wave, px + 6 + (hash(ty, tx) % 5), py + 11, 4, 1);
@@ -407,7 +413,7 @@ function sign(c: Ctx, theme: Theme, px: number, py: number) {
   }
   const [post, board, edge] =
     theme === "sea" ? ["#8a7a5a", "#c8b088", "#5a4a2a"] : theme === "clock" ? ["#5a5a78", "#ffd23f", "#b8862a"] :
-    theme === "volcano" ? ["#3a3a4a", "#6a6a7a", "#2a2a3a"] : ["#3a2a10", "#ffd23f", "#b8862a"];
+    theme === "volcano" ? ["#3a3a4a", "#6a6a7a", "#2a2a3a"] : theme === "wavelab" ? ["#4a5a8a", "#f2f4ff", "#2456e8"] : ["#3a2a10", "#ffd23f", "#b8862a"];
   rect(c, post, px + 7, py + 9, 2, 6);
   rect(c, edge, px + 2, py + 2, 12, 8);
   rect(c, board, px + 3, py + 3, 10, 6);
@@ -437,6 +443,13 @@ function tree(c: Ctx, theme: Theme, px: number, py: number) {
     c.lineTo(px + 13, py + 15);
     c.fill();
     rect(c, "#ff8a3d", px + 8, py + 6, 1, 4);
+  } else if (theme === "wavelab") {
+    // a rainbow-striped beach umbrella
+    rect(c, "#f2f4ff", px + 7, py + 6, 2, 10);
+    const cols = ["#e3262f", "#ff8a3d", "#ffd23f", "#2fbf71", "#2456e8", "#b05cff"];
+    for (let i = 0; i < 6; i++) rect(c, cols[i], px + 1 + i * 2 + (i > 2 ? 2 : 0), py + 3, i === 2 ? 4 : 2, 3);
+    rect(c, "#e3262f", px + 3, py + 1, 10, 2);
+    rect(c, "#2456e8", px + 6, py, 4, 1);
   } else if (theme === "museum") {
     rect(c, "#c85a3a", px + 4, py + 10, 8, 6);
     rect(c, "#a8482a", px + 4, py + 10, 8, 1);
@@ -492,6 +505,16 @@ function decor(c: Ctx, theme: Theme, px: number, py: number) {
     rect(c, "#b8862a", -7, -2, 3, 4);
     rect(c, "#9ad0ff", 6, -1, 1, 2);
     c.restore();
+  } else if (theme === "wavelab") {
+    // a giant tuning fork on a stand, humming
+    rect(c, "#4a5a8a", px + 3, py + 13, 10, 3);
+    rect(c, "#8a92a8", px + 7, py + 8, 2, 5);
+    rect(c, "#c0c8d8", px + 4, py + 7, 8, 2);
+    rect(c, "#c0c8d8", px + 4, py + 1, 2, 6);
+    rect(c, "#c0c8d8", px + 10, py + 1, 2, 6);
+    rect(c, "#f2f4ff", px + 4, py + 1, 1, 5);
+    rect(c, "#5ff0ff", px + 1, py + 2, 1, 3);
+    rect(c, "#5ff0ff", px + 14, py + 2, 1, 3);
   } else if (theme === "museum") {
     // a marble bust with a curly mustache (very serious, very silly)
     rect(c, "#8a7a9a", px + 3, py + 12, 10, 4);
@@ -514,6 +537,13 @@ function decor(c: Ctx, theme: Theme, px: number, py: number) {
 }
 
 function path(c: Ctx, theme: Theme, px: number, py: number, tx: number, ty: number) {
+  if (theme === "wavelab") {
+    // pale boardwalk planks
+    rect(c, "#8a7a68", px, py, T, T);
+    for (let i = 0; i < 4; i++) rect(c, "#d8c8a8", px, py + i * 4, T, 3);
+    rect(c, "#6a5a48", px + 7 + (ty % 2) * 4, py, 1, T);
+    return;
+  }
   if (theme === "sea") {
     rect(c, "#7a5a3a", px, py, T, T);
     for (let i = 0; i < 4; i++) rect(c, "#a8804f", px, py + i * 4, T, 3);
@@ -542,7 +572,7 @@ function path(c: Ctx, theme: Theme, px: number, py: number, tx: number, ty: numb
 }
 
 function flowers(c: Ctx, theme: Theme, px: number, py: number, tx: number, ty: number) {
-  const cols = theme === "sea" ? ["#f2e0e8", "#ffb0c8", "#ffd8a0"] : theme === "clock" ? ["#ffd23f", "#c0c8d8", "#b8862a"] : theme === "volcano" ? ["#ff8a3d", "#ffd23f", "#ff5a1f"] : ["#ff6fb5", "#ffd23f", "#f2f4ff"];
+  const cols = theme === "sea" ? ["#f2e0e8", "#ffb0c8", "#ffd8a0"] : theme === "clock" ? ["#ffd23f", "#c0c8d8", "#b8862a"] : theme === "volcano" ? ["#ff8a3d", "#ffd23f", "#ff5a1f"] : theme === "wavelab" ? ["#ff6fb5", "#ffd23f", "#5ff0ff"] : ["#ff6fb5", "#ffd23f", "#f2f4ff"];
   for (let i = 0; i < 3; i++) {
     const h = hash(tx, ty, i + 3);
     rect(c, cols[i], px + 2 + (h % 10), py + 2 + ((theme === "library" ? h >> 4 : h >>> 4) % 10), 2, 2);
@@ -570,7 +600,7 @@ function puddle(c: Ctx, theme: Theme, early: boolean, px: number, py: number) {
     rect(c, "#1a1030", px + 1, py + 14, 14, 1);
     return;
   }
-  const [deep, glint] = theme === "sea" ? ["#5a2a7a", "#c88aff"] : theme === "clock" ? ["#1a1a1a", "#5a5a78"] : theme === "museum" ? ["#7a2a9a", "#ff8ad8"] : ["#141038", "#3a3480"];
+  const [deep, glint] = theme === "sea" ? ["#5a2a7a", "#c88aff"] : theme === "clock" ? ["#1a1a1a", "#5a5a78"] : theme === "museum" ? ["#7a2a9a", "#ff8ad8"] : theme === "wavelab" ? ["#1a1030", "#b05cff"] : ["#141038", "#3a3480"];
   c.fillStyle = early ? "rgba(20, 16, 60, 0.35)" : deep;
   c.beginPath();
   c.ellipse(px + 8, py + 9, 7, 5, 0, 0, Math.PI * 2);
@@ -578,7 +608,7 @@ function puddle(c: Ctx, theme: Theme, early: boolean, px: number, py: number) {
   if (!early) {
     rect(c, glint, px + 5, py + 7, 3, 1);
     rect(c, glint, px + 10, py + 10, 2, 1);
-    if (theme === "sea") for (const [dx, dy] of [[4, 5], [8, 4], [12, 6], [6, 12]]) rect(c, glint, px + dx, py + dy, 1, 2);
+    if (theme === "sea" || theme === "wavelab") for (const [dx, dy] of [[4, 5], [8, 4], [12, 6], [6, 12]]) rect(c, glint, px + dx, py + dy, 1, 2);
   }
 }
 
@@ -662,7 +692,7 @@ function drawStatic(c: Ctx, g: Game) {
         } else if (base === "i") {
           // a revealed hidden floor: ghostly tiles (museum) or a bridge of starlight (others)
           gap(c, g, px, py, tx, ty);
-          rect(c, theme === "museum" ? "rgba(138, 255, 193, 0.55)" : "rgba(160, 200, 255, 0.6)", px + 1, py + 2, 14, 12);
+          rect(c, theme === "museum" ? "rgba(138, 255, 193, 0.55)" : theme === "wavelab" ? `hsla(${(tx * 40) % 360}, 90%, 70%, 0.6)` : "rgba(160, 200, 255, 0.6)", px + 1, py + 2, 14, 12);
           rect(c, theme === "museum" ? "#d8fff0" : "#f2f4ff", px + 3, py + 4, 2, 2);
           rect(c, theme === "museum" ? "#d8fff0" : "#f2f4ff", px + 10, py + 9, 2, 2);
         } else if (base === "$") {
@@ -814,6 +844,12 @@ function conveyorBase(c: Ctx, theme: Theme, px: number, py: number, t: string) {
     rect(c, "#1a6aa8", px, py, T, T);
     return;
   }
+  if (theme === "wavelab") {
+    // moving air: soft blue with wind streaks
+    rect(c, "#2a3a6a", px, py, T, T);
+    for (let i = 0; i < 3; i++) rect(c, "#3a4e86", horiz ? px : px + 2 + i * 5, horiz ? py + 2 + i * 5 : py, horiz ? T : 2, horiz ? 2 : T);
+    return;
+  }
   if (theme === "volcano") {
     rect(c, "#3a3038", px, py, T, T);
     for (let i = 0; i < 4; i++) rect(c, "#5a4a52", horiz ? px + i * 4 : px + 1, horiz ? py + 1 : py + i * 4, horiz ? 1 : 14, horiz ? 14 : 1);
@@ -834,7 +870,7 @@ function conveyorBase(c: Ctx, theme: Theme, px: number, py: number, t: string) {
 /** Moving chevrons on a conveyor (belt, current or updraft). */
 function conveyorArrows(c: Ctx, theme: Theme, px: number, py: number, t: string, time: number) {
   const [dx, dy] = CONVEYOR_DIR[t];
-  const col = theme === "sea" ? "#bfe8ff" : theme === "volcano" ? "rgba(240,240,250,0.9)" : "#ffd23f";
+  const col = theme === "sea" || theme === "wavelab" ? "#bfe8ff" : theme === "volcano" ? "rgba(240,240,250,0.9)" : "#ffd23f";
   const off = Math.floor((time * 12) % 8);
   c.save();
   c.beginPath();
@@ -906,6 +942,19 @@ function drawLandmark(c: Ctx, g: Game, room: RoomDef) {
     rect(c, "#1a1030", cx - 3, y1 - r + 2, 6, r - 2);
     rect(c, lit ? "#ffd23f" : "#3a3a5a", cx - 2, y1 - r + 4, 4, 4);
     rect(c, "#8a90a8", cx - r, y1 - 2, r * 2, 2);
+  } else if (theme === "wavelab") {
+    // the Spectrum Beacon: a tower whose lamp throws a rainbow once every crystal is back
+    const w = Math.min(28, x1 - x0 - 8);
+    rect(c, "#d8dce8", cx - w / 2, y0 + 10, w, y1 - y0 - 10);
+    for (let y = y0 + 14; y < y1; y += 8) rect(c, "#8a9ac8", cx - w / 2, y, w, 2);
+    rect(c, "#3a3a6a", cx - w / 2 - 3, y0 + 8, w + 6, 3);
+    rect(c, "#1a1030", cx - 8, y0, 16, 9);
+    if (lit) {
+      const cols = ["#e3262f", "#ff8a3d", "#ffd23f", "#2fbf71", "#2456e8", "#b05cff"];
+      cols.forEach((col, i) => rect(c, col, cx - 6 + i * 2, y0 + 2, 2, 6));
+      cols.forEach((col, i) => rect(c, col, cx + 9, y0 + 1 + i, Math.max(2, x1 - cx - 10), 1));
+    } else rect(c, "#5a5a6a", cx - 6, y0 + 2, 12, 6);
+    rect(c, "#3a3a6a", cx - 9, y0 - 2, 18, 2);
   } else if (theme === "museum") {
     // a museum front: a triangle roof and columns
     c.fillStyle = "#f2ead0";
@@ -1183,7 +1232,7 @@ export function drawFrame(c: Ctx, g: Game, time: number, title: string) {
         c.fill();
         rect(c, on ? "#ffffff" : "#8a6abf", px + 6, py + 5, 2, 3);
       } else if (t === "_" && base === "i" && Math.sin(time * 3 + tx * 1.7) > 0.85) {
-        rect(c, theme === "museum" ? "#8affc1" : "#b05cff", px + 3 + ((tx * 5) % 9), py + 7, 1, 1);
+        rect(c, theme === "museum" ? "#8affc1" : theme === "wavelab" ? "#ff6fb5" : "#b05cff", px + 3 + ((tx * 5) % 9), py + 7, 1, 1);
       } else if (t === "P" && room.warp && g.s.restored.includes(room.warp.area)) {
         // A restored wing's gate twinkles.
         const k = Math.sin(time * 4 + tx) > 0 ? 3 : 1;
