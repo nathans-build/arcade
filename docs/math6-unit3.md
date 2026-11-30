@@ -1,7 +1,17 @@
 # Math 6 · Unit 3: Unit Rates and Percentages
 ### Outline for building kids' math video games
 
-Use this file as the source of truth for what Unit 3 covers. Every game built from it should practice the skills listed here, use the vocabulary the way the textbook does, and avoid topics listed under "Out of scope." (Used by the dev-only special edition `games/dojo-rates`.)
+Use this file as the source of truth for what Unit 3 covers. Every game built from it should practice the skills listed here, use the vocabulary the way the textbook does, and avoid topics listed under "Out of scope." Three games use it:
+
+- `games/dojo-rates`, the dev-only special edition. Its generators live in `src/dojo/unit3.ts`.
+- **Dojo Tower** → MATH → **Unit rates & percents (Math 6 Unit 3)**. The climb meets ten masters in the
+  unit's order: A, B, C (×2), D (×2), E, the bridge, Math 6 Plus, and a grand master who asks it all.
+- **Quest of the Lost Library** → **Quest 7, The Bargain Bazaar**. Its four stalls are A–B, C, D, and
+  E + bridge + Math 6 Plus. The final room asks everything.
+
+Both games share identical copies of `unit3.ts` (the 18 skill tags) and `plus6.ts` (the Math 6 Plus layer,
+section 8b), which `rates6.ts` combines into a deck that can be limited to some skills. The topic is
+offered at grades 6 and 7, and its menu link is `?topic=unitrates`.
 
 ---
 
@@ -218,6 +228,26 @@ The advanced group is already working on scale drawings, so games can include a 
 
 ---
 
+## 8b. Math 6 PLUS layer (NC.7.RP.1, NC.7.RP.2)
+
+**Math 6 Plus** is NC's compacted course: all of Math 6 plus part of Math 7. Wake County's Math 6 Plus unit
+*Introducing Proportional Relationships* lists **NC.7.RP.1** and **NC.7.RP.2**. Those standards grow
+directly out of Unit 3, so the games add them as a Plus layer (`plus6.ts`). Every answer is computed in
+code, and every wrong choice is a real mistake.
+
+| Skill tag | Standard | What it asks | Mistakes the wrong choices use |
+|---|---|---|---|
+| Plus: unit rates with fractions | NC.7.RP.1 | ½ mile in ¼ hour → 2 mph; ⅔ cup sugar per ¾ cup flour → ⁸⁄₉ cup per cup | the flipped division, the product, the sum |
+| Plus: constant of proportionality | NC.7.RP.2b–d | *k* from a table (y ÷ x); the equation y = kx from a story; the point (1, r) is the unit rate | x ÷ y, the first y-value, the step between rows; x = ky, y = x + k; (r, 1), (0, r) |
+| Plus: proportional or not? | NC.7.RP.2a | is y ÷ x constant? A straight line **through the origin** | "y goes up by the same amount" (y = mx + b), "any straight line" |
+
+**Still to confirm.** It's not confirmed whether NC.7.RP.3's percent increase and decrease, markups and
+simple interest belong in Math 6 Plus (no NC source found), so they stay out of scope (section 10). The
+district pacing pages (sites.google.com/wcpss.net) couldn't be reached from the build sandbox. Check them
+before adding more.
+
+---
+
 ## 9. Design rules for every game
 
 - **Hints in two stages:** first a nudge ("What does 1 pound cost?"), then a worked step. Never jump straight to the answer.
@@ -239,4 +269,4 @@ The advanced group is already working on scale drawings, so games can include a 
 - Dividing fractions by fractions as a skill on its own (Unit 4).
 - Equations with variables like 0.25x = 12 (Unit 6) — solve percents with tables/diagrams instead.
 - Percent increase/decrease formulas, simple interest, markup chains (7th grade).
-- Proportional relationship graphs and constant of proportionality *k* (7th grade).
+- Proportional relationship graphs and constant of proportionality *k* (7th grade), except in the Math 6 Plus layer (section 8b), which is clearly marked "Plus".

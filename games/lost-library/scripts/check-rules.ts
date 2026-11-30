@@ -490,7 +490,7 @@ for (const g of GRADES) {
 // Topic picker: arcade ids and parsing.
 check(SUBJECT_CHOICES.map((s) => s.id).join() === "math,science,ela,social,mixed", () => "subject row MATH · SCIENCE · ELA · SOCIAL STUDIES · MIXED");
 check(SUBJECT_CHOICES.find((s) => s.id === "mixed")!.label === "MIXED", () => "MIXED label");
-const MENU_IDS = ["numbers", "factors", "ratios", "fractions", "algebra", "geometry", "life", "earth", "physical", "waves", "reading", "phonics", "grammar", "civics", "history", "geography", "economics"];
+const MENU_IDS = ["numbers", "factors", "ratios", "unitrates", "fractions", "algebra", "geometry", "life", "earth", "physical", "waves", "reading", "phonics", "grammar", "civics", "history", "geography", "economics"];
 check(FOCUS_TOPICS.map((t) => t.id).join() === MENU_IDS.join(), () => "topic ids are the arcade menu's");
 const same = (a: FocusChoice | null, b: FocusChoice | null) => JSON.stringify(a) === JSON.stringify(b);
 const url = (q: string, g: Grade = "5") => focusFromUrl(q, g, catalog);
@@ -598,6 +598,37 @@ check(same(parseStoredFocus("wizardry", "x"), MIXED) && same(parseStoredFocus("e
       const sea = QUESTS.find((x) => x.id === "lighthouse")!;
       const mixedSci = new Set(Array.from({ length: 40 }, () => new mod.LibraryDecks("6", "lost-library-test").draw("science", sea.areas.coral).skill));
       check(mixedSci.size > 3, () => "Coral Gardens should still ask any science");
+    }
+    // The Bargain Bazaar: in MIXED each stall asks exactly its part of Math 6 Unit 3 (+ Plus in the Paint
+    // Studio) at grades 6-7; together the stalls cover every skill once; other grades get plain math.
+    {
+      const bz = QUESTS.find((x) => x.id === "bazaar")!;
+      const { UNIT_RATE_SKILLS } = (await server.ssrLoadModule("/src/library/rates6.ts")) as typeof import("../src/library/rates6");
+      const owned = bz.wings.flatMap((w) => bz.areas[w].skills ?? []);
+      check(owned.length === UNIT_RATE_SKILLS.length && UNIT_RATE_SKILLS.every((k) => owned.includes(k)), () => `Bazaar stalls should cover every unit skill once: ${owned}`);
+      check(bz.wings.every((w) => bz.areas[w].topic === "unitrates") && bz.areas[bz.final].topic === "unitrates", () => "Bazaar areas ask unit rates");
+      check((bz.areas.studio.skills ?? []).filter((k) => k.startsWith("Plus:")).length === 3, () => "the Paint Studio holds the Math 6 Plus skills");
+      for (const g of GRADES) {
+        const decks = new mod.LibraryDecks(g, "lost-library-test");
+        const on = g === "6" || g === "7";
+        check(mod.focusCatalog.isAvailable(g, "unitrates") === on, () => `unitrates offered at ${g}: ${!on}`);
+        for (const a of Object.values(bz.areas)) {
+          if (!a.topic) continue;
+          for (let i = 0; i < (on ? 16 : 4); i++) {
+            const qq = decks.draw(a.subject, a);
+            checkQ(qq, `bazaar MIXED ${g} ${a.id}`, on ? "math" : a.subject ?? undefined);
+            if (on) check(inTopic(qq, "unitrates") && (!a.skills || a.skills.includes(qq.skill)), () => `bazaar ${g} ${a.id}: drew "${qq.skill}"`);
+            else check(!inTopic(qq, "unitrates"), () => `bazaar ${g} ${a.id}: unit 3 item outside grades 6-7`);
+          }
+        }
+      }
+      // Picking Math > Unit rates & percents: every quest's doors ask the topic; the Bazaar's stalls keep their own skills.
+      const ur = new mod.LibraryDecks("6", "lost-library-test", { subject: "math", topic: "unitrates" });
+      for (let i = 0; i < 10; i++) {
+        check(inTopic(ur.draw("science", QUESTS[0].areas.science), "unitrates"), () => "a Unit rates run asks unit rates everywhere");
+        const q = ur.draw("math", bz.areas.sale);
+        check(bz.areas.sale.skills!.includes(q.skill), () => `Unit rates run in Percent Plaza drew "${q.skill}"`);
+      }
     }
     const t = new mod.LibraryDecks("7", "lost-library-test", { subject: "math", topic: "ratios" });
     for (let i = 0; i < 10; i++) check(classifyTopic(t.draw("science")) === "ratios", () => "a topic quest asks that topic in every wing");

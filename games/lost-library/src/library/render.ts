@@ -350,6 +350,7 @@ const GAP: Record<Theme, [string, string]> = {
   volcano: ["#a8280c", "#ff8a3d"],
   museum: ["#140f22", "#3a2f5a"],
   wavelab: ["#081634", "#2a4a8a"],
+  market: ["#1a1008", "#5a3a1a"],
 };
 
 function gap(c: Ctx, g: Game, px: number, py: number, tx: number, ty: number) {
@@ -388,7 +389,7 @@ function water(c: Ctx, theme: Theme, px: number, py: number, tx: number, ty: num
     rect(c, "#ffd23f", px + 6 + (hash(ty, tx) % 5), py + 11, 3, 1);
     return;
   }
-  const [base, wave] = theme === "sea" ? ["#1a6aa8", "#3a8fcf"] : theme === "museum" ? ["#5aa8e8", "#9ad0ff"] : theme === "wavelab" ? ["#2a7ac8", "#8ae0ff"] : ["#1f5fbf", "#3a7fdf"];
+  const [base, wave] = theme === "sea" ? ["#1a6aa8", "#3a8fcf"] : theme === "museum" ? ["#5aa8e8", "#9ad0ff"] : theme === "wavelab" ? ["#2a7ac8", "#8ae0ff"] : theme === "market" ? ["#3a9ad8", "#bfe8ff"] : ["#1f5fbf", "#3a7fdf"];
   rect(c, base, px, py, T, T);
   rect(c, wave, px + 2 + (hash(tx, ty) % 6), py + 5, 5, 1);
   rect(c, wave, px + 6 + (hash(ty, tx) % 5), py + 11, 4, 1);
@@ -413,7 +414,7 @@ function sign(c: Ctx, theme: Theme, px: number, py: number) {
   }
   const [post, board, edge] =
     theme === "sea" ? ["#8a7a5a", "#c8b088", "#5a4a2a"] : theme === "clock" ? ["#5a5a78", "#ffd23f", "#b8862a"] :
-    theme === "volcano" ? ["#3a3a4a", "#6a6a7a", "#2a2a3a"] : theme === "wavelab" ? ["#4a5a8a", "#f2f4ff", "#2456e8"] : ["#3a2a10", "#ffd23f", "#b8862a"];
+    theme === "volcano" ? ["#3a3a4a", "#6a6a7a", "#2a2a3a"] : theme === "wavelab" ? ["#4a5a8a", "#f2f4ff", "#2456e8"] : theme === "market" ? ["#5a3a1a", "#f2ead0", "#e3262f"] : ["#3a2a10", "#ffd23f", "#b8862a"];
   rect(c, post, px + 7, py + 9, 2, 6);
   rect(c, edge, px + 2, py + 2, 12, 8);
   rect(c, board, px + 3, py + 3, 10, 6);
@@ -443,6 +444,12 @@ function tree(c: Ctx, theme: Theme, px: number, py: number) {
     c.lineTo(px + 13, py + 15);
     c.fill();
     rect(c, "#ff8a3d", px + 8, py + 6, 1, 4);
+  } else if (theme === "market") {
+    // a stack of fruit crates: apples, oranges and limes
+    rect(c, "#8a5a2b", px + 2, py + 9, 12, 7);
+    rect(c, "#5a3a1a", px + 2, py + 12, 12, 1);
+    rect(c, "#8a5a2b", px + 4, py + 3, 9, 6);
+    for (const [dx, dy, col] of [[3, 8, "#e3262f"], [6, 8, "#ff8a3d"], [9, 8, "#e3262f"], [12, 8, "#5fbf4a"], [5, 2, "#ff8a3d"], [8, 2, "#5fbf4a"], [11, 2, "#e3262f"]] as [number, number, string][]) rect(c, col, px + dx, py + dy, 2, 2);
   } else if (theme === "wavelab") {
     // a rainbow-striped beach umbrella
     rect(c, "#f2f4ff", px + 7, py + 6, 2, 10);
@@ -505,6 +512,17 @@ function decor(c: Ctx, theme: Theme, px: number, py: number) {
     rect(c, "#b8862a", -7, -2, 3, 4);
     rect(c, "#9ad0ff", 6, -1, 1, 2);
     c.restore();
+  } else if (theme === "market") {
+    // a brass balance scale, perfectly level
+    rect(c, "#5a3a1a", px + 4, py + 14, 8, 2);
+    rect(c, "#b8862a", px + 7, py + 4, 2, 10);
+    rect(c, "#ffd23f", px + 2, py + 4, 12, 1);
+    rect(c, "#b8862a", px + 2, py + 5, 1, 3);
+    rect(c, "#b8862a", px + 13, py + 5, 1, 3);
+    rect(c, "#ffd23f", px + 0, py + 8, 5, 2);
+    rect(c, "#ffd23f", px + 11, py + 8, 5, 2);
+    rect(c, "#e3262f", px + 1, py + 6, 3, 2);
+    rect(c, "#f2f4ff", px + 12, py + 6, 3, 2);
   } else if (theme === "wavelab") {
     // a giant tuning fork on a stand, humming
     rect(c, "#4a5a8a", px + 3, py + 13, 10, 3);
@@ -537,6 +555,12 @@ function decor(c: Ctx, theme: Theme, px: number, py: number) {
 }
 
 function path(c: Ctx, theme: Theme, px: number, py: number, tx: number, ty: number) {
+  if (theme === "market") {
+    // red-and-cream cobbles
+    rect(c, "#8a6a5a", px, py, T, T);
+    for (let i = 0; i < 4; i++) rect(c, (tx + ty + i) % 2 ? "#c86a4a" : "#e8d0b0", px + (i % 2) * 8 + 1, py + Math.floor(i / 2) * 8 + 1, 6, 6);
+    return;
+  }
   if (theme === "wavelab") {
     // pale boardwalk planks
     rect(c, "#8a7a68", px, py, T, T);
@@ -572,7 +596,7 @@ function path(c: Ctx, theme: Theme, px: number, py: number, tx: number, ty: numb
 }
 
 function flowers(c: Ctx, theme: Theme, px: number, py: number, tx: number, ty: number) {
-  const cols = theme === "sea" ? ["#f2e0e8", "#ffb0c8", "#ffd8a0"] : theme === "clock" ? ["#ffd23f", "#c0c8d8", "#b8862a"] : theme === "volcano" ? ["#ff8a3d", "#ffd23f", "#ff5a1f"] : theme === "wavelab" ? ["#ff6fb5", "#ffd23f", "#5ff0ff"] : ["#ff6fb5", "#ffd23f", "#f2f4ff"];
+  const cols = theme === "sea" ? ["#f2e0e8", "#ffb0c8", "#ffd8a0"] : theme === "clock" ? ["#ffd23f", "#c0c8d8", "#b8862a"] : theme === "volcano" ? ["#ff8a3d", "#ffd23f", "#ff5a1f"] : theme === "wavelab" ? ["#ff6fb5", "#ffd23f", "#5ff0ff"] : theme === "market" ? ["#e3262f", "#ffd23f", "#5fbf4a"] : ["#ff6fb5", "#ffd23f", "#f2f4ff"];
   for (let i = 0; i < 3; i++) {
     const h = hash(tx, ty, i + 3);
     rect(c, cols[i], px + 2 + (h % 10), py + 2 + ((theme === "library" ? h >> 4 : h >>> 4) % 10), 2, 2);
@@ -600,7 +624,7 @@ function puddle(c: Ctx, theme: Theme, early: boolean, px: number, py: number) {
     rect(c, "#1a1030", px + 1, py + 14, 14, 1);
     return;
   }
-  const [deep, glint] = theme === "sea" ? ["#5a2a7a", "#c88aff"] : theme === "clock" ? ["#1a1a1a", "#5a5a78"] : theme === "museum" ? ["#7a2a9a", "#ff8ad8"] : theme === "wavelab" ? ["#1a1030", "#b05cff"] : ["#141038", "#3a3480"];
+  const [deep, glint] = theme === "sea" ? ["#5a2a7a", "#c88aff"] : theme === "clock" ? ["#1a1a1a", "#5a5a78"] : theme === "museum" ? ["#7a2a9a", "#ff8ad8"] : theme === "wavelab" ? ["#1a1030", "#b05cff"] : theme === "market" ? ["#c85a1a", "#ffd23f"] : ["#141038", "#3a3480"];
   c.fillStyle = early ? "rgba(20, 16, 60, 0.35)" : deep;
   c.beginPath();
   c.ellipse(px + 8, py + 9, 7, 5, 0, 0, Math.PI * 2);
@@ -692,7 +716,7 @@ function drawStatic(c: Ctx, g: Game) {
         } else if (base === "i") {
           // a revealed hidden floor: ghostly tiles (museum) or a bridge of starlight (others)
           gap(c, g, px, py, tx, ty);
-          rect(c, theme === "museum" ? "rgba(138, 255, 193, 0.55)" : theme === "wavelab" ? `hsla(${(tx * 40) % 360}, 90%, 70%, 0.6)` : "rgba(160, 200, 255, 0.6)", px + 1, py + 2, 14, 12);
+          rect(c, theme === "museum" ? "rgba(138, 255, 193, 0.55)" : theme === "wavelab" ? `hsla(${(tx * 40) % 360}, 90%, 70%, 0.6)` : theme === "market" ? "rgba(255, 210, 63, 0.6)" : "rgba(160, 200, 255, 0.6)", px + 1, py + 2, 14, 12);
           rect(c, theme === "museum" ? "#d8fff0" : "#f2f4ff", px + 3, py + 4, 2, 2);
           rect(c, theme === "museum" ? "#d8fff0" : "#f2f4ff", px + 10, py + 9, 2, 2);
         } else if (base === "$") {
@@ -844,6 +868,12 @@ function conveyorBase(c: Ctx, theme: Theme, px: number, py: number, t: string) {
     rect(c, "#1a6aa8", px, py, T, T);
     return;
   }
+  if (theme === "market") {
+    // a treadmill / conveyor belt with rubber slats
+    rect(c, "#2a2a2a", px, py, T, T);
+    for (let i = 0; i < 4; i++) rect(c, "#4a4a4a", horiz ? px + i * 4 : px + 1, horiz ? py + 1 : py + i * 4, horiz ? 2 : 14, horiz ? 14 : 2);
+    return;
+  }
   if (theme === "wavelab") {
     // moving air: soft blue with wind streaks
     rect(c, "#2a3a6a", px, py, T, T);
@@ -942,6 +972,26 @@ function drawLandmark(c: Ctx, g: Game, room: RoomDef) {
     rect(c, "#1a1030", cx - 3, y1 - r + 2, 6, r - 2);
     rect(c, lit ? "#ffd23f" : "#3a3a5a", cx - 2, y1 - r + 4, 4, 4);
     rect(c, "#8a90a8", cx - r, y1 - 2, r * 2, 2);
+  } else if (theme === "market") {
+    // the Grand Bazaar Tent: red-and-gold stripes, a peak and pennants (gold coins glow once all are back)
+    const w = Math.min(64, x1 - x0 - 4);
+    for (let i = 0; i < 8; i++) {
+      c.fillStyle = i % 2 ? "#ffd23f" : "#e3262f";
+      c.beginPath();
+      c.moveTo(cx, y0);
+      c.lineTo(cx - w / 2 + (i * w) / 8, y1);
+      c.lineTo(cx - w / 2 + ((i + 1) * w) / 8, y1);
+      c.fill();
+    }
+    rect(c, "#5a3a1a", cx - 1, y0 - 6, 2, 7);
+    rect(c, "#2456e8", cx + 1, y0 - 6, 6, 3);
+    for (let i = 0; i < 4; i++) {
+      const col = lit ? "#ffd23f" : "#6a5a3a";
+      c.fillStyle = col;
+      c.beginPath();
+      c.arc(cx - 15 + i * 10, y1 - 5, 3, 0, Math.PI * 2);
+      c.fill();
+    }
   } else if (theme === "wavelab") {
     // the Spectrum Beacon: a tower whose lamp throws a rainbow once every crystal is back
     const w = Math.min(28, x1 - x0 - 8);

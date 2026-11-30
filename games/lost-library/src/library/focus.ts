@@ -3,6 +3,7 @@ import { GRADES, gradeShort } from "../kit/grades";
 import { MATH_GENERATORS, mathQuestion } from "../kit/math";
 import type { Grade, Question, Subject } from "../kit/types";
 import { WAVES, isWaveItem } from "./waves";
+import { UNIT_RATE_GRADES, UnitRatesDeck } from "./rates6";
 
 /** K-2, 3-5, 6-8, 9-12: pools borrow only from grades in the same band. */
 export type Band = "k2" | "g35" | "g68" | "hs";
@@ -35,7 +36,7 @@ export function bandOf(g: Grade): Band {
 
 export type FocusSubject = Subject;
 export type FocusTopicId =
-  | "numbers" | "factors" | "ratios" | "fractions" | "algebra" | "geometry"
+  | "numbers" | "factors" | "ratios" | "unitrates" | "fractions" | "algebra" | "geometry"
   | "life" | "earth" | "physical" | "waves"
   | "reading" | "phonics" | "grammar"
   | "civics" | "history" | "geography" | "economics";
@@ -60,6 +61,7 @@ export const FOCUS_TOPICS: FocusTopic[] = [
   { id: "numbers", subject: "math", label: "Numbers & operations", tag: "NUMBERS & OPERATIONS" },
   { id: "factors", subject: "math", label: "Factors, multiples, GCF & LCM", tag: "FACTORS & MULTIPLES" },
   { id: "ratios", subject: "math", label: "Ratios & rates", tag: "RATIOS & RATES" },
+  { id: "unitrates", subject: "math", label: "Unit rates & percents (Math 6 Unit 3)", tag: "UNIT RATES & PERCENTS" },
   { id: "fractions", subject: "math", label: "Fractions & decimals", tag: "FRACTIONS & DECIMALS" },
   { id: "algebra", subject: "math", label: "Algebra & equations", tag: "ALGEBRA & EQUATIONS" },
   { id: "geometry", subject: "math", label: "Geometry, area & volume", tag: "GEOMETRY" },
@@ -138,9 +140,19 @@ export function classifyTopic(q: Pick<Question, "subject" | "standard" | "skill"
  * "waves" cuts across the others: a kit wave item (sound, light, water or seismic waves; waves.ts)
  * stays in Physical science and is ALSO in Waves, and the grade 6 waves set is only in Waves.
  */
-export function inTopic(q: Pick<Question, "subject" | "standard" | "skill">, topic: FocusTopicId): boolean {
+export function inTopic(q: Pick<Question, "subject" | "standard" | "skill"> & { id?: string }, topic: FocusTopicId): boolean {
   if (topic === "waves") return isWaveItem(q);
+  if (topic === "unitrates") return isUnitRateItem(q);
   return classifyTopic(q) === topic;
+}
+
+/**
+ * A generated Math 6 Unit 3 or Math 6 Plus question (rates6.ts: unit3.ts "u3-" and plus6.ts "plus-" ids).
+ * "Unit rates & percents" (docs/math6-unit3.md) uses its own generators, not the kit's math, and is offered
+ * at grades 6 and 7. Like "waves" it cuts across: its questions are also NC.6.RP / NC.7.RP ratio items.
+ */
+export function isUnitRateItem(q: { id?: string; subject: string }): boolean {
+  return q.subject === "math" && !!q.id && /^(u3|plus)-/.test(q.id);
 }
 
 function mathTopic(p: string[], skill: string): FocusTopicId | null {
@@ -336,6 +348,7 @@ export class FocusCatalog {
     const hit = this.avail.get(grade);
     if (hit) return hit;
     const out = FOCUS_TOPICS.filter((t) =>
+      t.id === "unitrates" ? (UNIT_RATE_GRADES as readonly string[]).includes(grade) :
       t.subject === "math" ? mathSourceGrade(grade, t.id) !== null : this.writtenPool(grade, t.id).length >= MIN_DISTINCT,
     ).map((t) => t.id);
     this.avail.set(grade, out);
@@ -510,6 +523,8 @@ export class FocusDeck {
   readonly pool: Question[];
   readonly quickPool: Question[];
   private mathSource: Grade | null;
+  /** "Unit rates & percents": generated decks, one per skill list (a floor master's or a wing's). */
+  private rates = new Map<string, UnitRatesDeck>();
 
   constructor(
     catalog: FocusCatalog,
@@ -518,7 +533,10 @@ export class FocusDeck {
     readonly topic: TopicChoice,
     private opts: { adaptive?: boolean } = {},
   ) {
-    if (subject === "math") {
+    if (subject === "math" && topic === "unitrates") {
+      this.pool = [];
+      this.mathSource = null;
+    } else if (subject === "math") {
       this.pool = [];
       this.mathSource = topic === "all" ? grade : mathSourceGrade(grade, topic) ?? grade;
     } else {
@@ -533,7 +551,19 @@ export class FocusDeck {
     if (this.recent.length > RECENT) this.recent.shift();
   }
 
-  draw(quick = false): Question {
+  /**
+   * The next question. `skills` (optional) narrows a generated topic ("unit rates & percents") to some of
+   * its skills, e.g. a floor master's or a wing's own part of the unit; other topics ignore it.
+   */
+  draw(quick = false, skills?: readonly string[]): Question {
+    if (this.topic === "unitrates") {
+      const key = (skills ?? []).join("|");
+      let d = this.rates.get(key);
+      if (!d) this.rates.set(key, (d = new UnitRatesDeck(skills)));
+      const q = d.draw();
+      this.remember(q);
+      return q;
+    }
     const q = this.mathSource ? this.drawMath(quick) : this.drawWritten(quick);
     this.remember(q);
     return q;

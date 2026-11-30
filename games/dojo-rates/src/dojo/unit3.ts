@@ -11,6 +11,10 @@ import type { Question } from "../kit/types";
  * in section 5 of the doc), a two-stage hint (a nudge, then a worked step) and, for rate and
  * percent items, a model to draw (double number line, tape diagram or ratio table).
  * Money always shows 2 decimals; money math is done in whole cents.
+ *
+ * COPY: this file is identical in Dojo Tower: Rates & Percents (games/dojo-rates/src/dojo/unit3.ts, the
+ * original), Dojo Tower (src/dojo/unit3.ts) and Quest of the Lost Library (src/library/unit3.ts). Change
+ * all three together.
  */
 
 export type Rng = () => number;

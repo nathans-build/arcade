@@ -1,5 +1,5 @@
 /*
- * Checks every quest (scripts/check-rules.ts runs them for all six):
+ * Checks every quest (scripts/check-rules.ts runs them for all seven):
  *   map data, solvability from a fresh save (every wing from its entrance with nothing in hand, the
  *   whole quest, collect-everything; K-2 and grade 3+ rules), each wing's item is really needed,
  *   timed puzzles are solvable at twice the real walking time, no softlock after random play, doors

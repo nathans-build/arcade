@@ -1137,7 +1137,7 @@ function TitleScreen({
         <div className="ll-sub ll-pixel">SPIDERBEN10'S ARCADE · K–12 · NC STANDARDS</div>
         <div className="ll-help ll-story">
           You are <span className="y">{HERO}</span>, junior page-keeper, with a trusty <span className="c">feather duster</span> and a{" "}
-          <span className="y">lantern</span>. Six adventures are waiting: pick one, explore its {pick.terms.wings}, solve puzzles and answer questions to set things right!
+          <span className="y">lantern</span>. Seven adventures are waiting: pick one, explore its {pick.terms.wings}, solve puzzles and answer questions to set things right!
         </div>
 
         {fromArcade ? (

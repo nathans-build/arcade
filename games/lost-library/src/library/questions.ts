@@ -10,7 +10,8 @@ import {
   type Question,
   type Subject,
 } from "@/kit";
-import { FocusCatalog, FocusDeck, validateFocus, type FocusChoice, type FocusTopicId } from "./focus";
+import { FocusCatalog, FocusDeck, isUnitRateItem, validateFocus, type FocusChoice, type FocusTopicId } from "./focus";
+import { UnitRatesDeck } from "./rates6";
 
 /*
  * Where Question Door and guardian questions come from:
@@ -21,6 +22,8 @@ import { FocusCatalog, FocusDeck, validateFocus, type FocusChoice, type FocusTop
  *   area topic       (MIXED) an area with `topic` (The Wave Lab: "waves") asks that topic, leaning on the
  *                    area's `skills` when the grade has at least SKILL_MIN of them; at a grade that
  *                    doesn't offer the topic, the area asks its subject (or all four) as usual.
+ *                    A generated topic (The Bargain Bazaar: "unitrates", rates6.ts) asks exactly the
+ *                    area's skills, fresh numbers every time.
  */
 
 /** An area that may ask one topic (quest.ts AreaDef). */
@@ -72,6 +75,7 @@ export class LibraryDecks {
   private written: Partial<Record<Subject, QuestionDeck>> = {};
   private finalTurn = Math.floor(Math.random() * 4);
   private areaDecks = new Map<string, Shuffled | null>();
+  private rateDecks = new Map<string, UnitRatesDeck>();
 
   constructor(private grade: Grade, private gameId: string, choice: FocusChoice = { subject: "mixed" }) {
     const c = validateFocus(choice, grade, focusCatalog);
@@ -84,11 +88,18 @@ export class LibraryDecks {
    */
   draw(subject: Subject | null, ask?: AreaAsk): DealtQuestion {
     if (this.focus) {
-      const q = this.focus.draw(false);
-      if (q.subject === "math") markAdaptive(q, this.grade);
+      // A wing's skills narrow a generated topic the player picked (Unit rates & percents); others ignore them.
+      const q = this.focus.draw(false, ask?.skills);
+      if (q.subject === "math" && !isUnitRateItem(q)) markAdaptive(q, this.grade);
       return deal(q);
     }
-    if (ask?.topic) {
+    if (ask?.topic === "unitrates" && focusCatalog.isAvailable(this.grade, "unitrates")) {
+      const key = (ask.skills ?? []).join("|");
+      let d = this.rateDecks.get(key);
+      if (!d) this.rateDecks.set(key, (d = new UnitRatesDeck(ask.skills)));
+      return deal(d.draw());
+    }
+    if (ask?.topic && ask.topic !== "unitrates") {
       const key = `${ask.topic}|${(ask.skills ?? []).join(",")}`;
       if (!this.areaDecks.has(key)) {
         const pool = areaPool(focusCatalog, this.grade, ask);

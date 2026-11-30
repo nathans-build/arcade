@@ -182,7 +182,7 @@ export interface Book {
   fact: string;
 }
 
-export type Theme = "library" | "sea" | "clock" | "volcano" | "museum" | "wavelab";
+export type Theme = "library" | "sea" | "clock" | "volcano" | "museum" | "wavelab" | "market";
 
 export interface QuestDef {
   id: string;
