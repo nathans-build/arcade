@@ -146,8 +146,8 @@ export default function DojoTower() {
   const ask = useCallback((kind: Quiz["kind"], floor: number) => {
     const decks = decksRef.current;
     if (!decks) return;
-    const topic = runPlanRef.current[floor - 1].topic;
-    const q = decks.draw(topic, kind === "scroll");
+    const plan = runPlanRef.current[floor - 1];
+    const q = decks.draw(plan.topic, kind === "scroll", plan.boss.skills);
     engineRef.current?.releaseAll();
     setQuiz({ kind, floor, q, picked: null, result: null });
     if (readAloudRef.current) speakQuestion(q.prompt, q.choices);
