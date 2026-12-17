@@ -12,8 +12,12 @@
     { id: "unicorn", name: "Unicorn Sky", note: "Rainbows, clouds and a galloping unicorn", dots: ["#ff7ac8", "#b07cff", "#7fd4ff"], bar: "#fff4fb" },
     { id: "idol", name: "Idol Hunters", note: "A pop group that sings away goofy demons", dots: ["#ff2e93", "#3ff4ff", "#6a2cff"], bar: "#0d0420" },
     { id: "speed", name: "Speed Streak", note: "A lightning-fast runner; pick the suit", dots: ["#c8141c", "#ffcf33", "#ffffff"], bar: "#0b0710" },
+    { id: "christmas", name: "Christmas", note: "Snow, twinkling lights and a sleigh (until Dec 27)", dots: ["#d42a35", "#1f8a4c", "#ffd86b"], bar: "#0a1a2a", holiday: true },
   ];
-  var THEME_KEY = "arcade.theme";
+  // Holiday themes only exist in their season (theme-boot.js sets window.ARCADE_HOLIDAY).
+  var HOLIDAY = window.ARCADE_HOLIDAY || null;
+  THEMES = THEMES.filter(function (th) { return !th.holiday || (HOLIDAY && HOLIDAY.theme === th.id); });
+  var THEME_KEY = "arcade.theme", SEASON_KEY = "arcade.themeSeason";
   function themeDef(id) { for (var i = 0; i < THEMES.length; i++) if (THEMES[i].id === id) return THEMES[i]; return THEMES[0]; }
   var theme = themeDef(document.documentElement.getAttribute("data-theme")).id;
 
@@ -838,7 +842,138 @@
   /* Animation loop                                                      */
   /* ------------------------------------------------------------------ */
 
-  var SCENES = { web: sceneWeb, stick: sceneStick, armor: sceneArmor, lab: sceneLab, unicorn: sceneUnicorn, idol: sceneIdol, speed: sceneSpeed };
+  /* ------------------------------------------------------------------ */
+  /* Christmas: snow over a sleepy town, a twinkling tree, a snowman and  */
+  /* a sleigh with reindeer crossing the moon (Dec 1-27 only)              */
+  /* ------------------------------------------------------------------ */
+
+  var LIGHTS = ["#ff4a5a", "#ffd86b", "#5fe08a", "#6ec8ff", "#ff9ad5"];
+  var flakes = [];
+  for (var fi = 0; fi < 70; fi++) flakes.push({ x: hash(fi + 300) * W, y: hash(fi + 400) * H, s: 0.4 + hash(fi + 500) * 0.9, d: hash(fi + 600) * 6.28 });
+  var SLEIGH = sprite([
+    "..........RRRRRRR.",
+    ".........RRRRRRRRR",
+    "..GG....RRRGGGRRR.",
+    ".GGGG...RRRRRRRRR.",
+    ".GGGG..RRRRRRRRRR.",
+    "..YY...RRRRRRRRRR.",
+    "YYYYYYYYYYYYYYYYYY",
+  ], { R: "#d42a35", G: "#1f8a4c", Y: "#ffd86b" });
+  var REINDEER = [
+    sprite([
+      "A.A.....",
+      ".AA.....",
+      ".BBN....",
+      "BBB.....",
+      ".BBBBBBB",
+      ".BBBBBB.",
+      ".B.B..B.B",
+      "B...B.B..B",
+    ], { A: "#c9a26b", B: "#8a5a32", N: "#ff3b3b" }),
+    sprite([
+      "A.A.....",
+      ".AA.....",
+      ".BBN....",
+      "BBB.....",
+      ".BBBBBBB",
+      ".BBBBBB.",
+      "..BB..BB.",
+      "..B..B...",
+    ], { A: "#c9a26b", B: "#8a5a32", N: "#ff3b3b" }),
+  ];
+  var SNOWMAN = sprite([
+    "...KKK...",
+    "...KKK...",
+    "..KKKKK..",
+    "...WWW...",
+    "..WKWKW..",
+    "..WWOWW..",
+    "...WWW...",
+    ".RRRRRRR.",
+    "..WWKWW..",
+    ".WWWWWWW.",
+    ".WWWKWWW.",
+    "WWWWWWWWW",
+    "WWWWKWWWW",
+    ".WWWWWWW.",
+  ], { K: "#1a1a2a", W: "#f4f8ff", O: "#ff8a2a", R: "#d42a35" });
+
+  function snowRoof(x, y, w, h, wall, roof) {
+    g.fillStyle = wall; g.fillRect(x, y, w, h);
+    g.fillStyle = roof;
+    for (var i = 0; i <= w / 2 + 2; i++) g.fillRect(x - 2 + i, y - i * 0.6, w + 4 - i * 2, 1);
+    g.fillStyle = "#f4f8ff"; // snow on the roof
+    for (var j = 0; j <= w / 2 + 2; j++) g.fillRect(x - 2 + j, Math.round(y - j * 0.6) - 1, 2, 1), g.fillRect(x + w - j, Math.round(y - j * 0.6) - 1, 2, 1);
+    g.fillStyle = frame % 90 < 80 ? "#ffd86b" : "#c9a24a"; // warm windows
+    g.fillRect(x + 3, y + 4, 3, 3); g.fillRect(x + w - 6, y + 4, 3, 3);
+  }
+  function tree(x, y, t) {
+    g.fillStyle = "#5a3a1e"; g.fillRect(x - 2, y + 34, 4, 6);
+    for (var row = 0; row < 34; row++) {
+      var half = 3 + Math.floor((row % 11) * 0.9) + Math.floor(row / 11) * 3;
+      g.fillStyle = row % 11 === 10 ? "#f4f8ff" : (row % 2 ? "#1a7a44" : "#1f8a4c");
+      g.fillRect(x - half, y + row, half * 2, 1);
+    }
+    for (var b = 0; b < 14; b++) { // blinking lights
+      var by = 4 + Math.floor(hash(b + 70) * 29), bh = 2 + Math.floor((by % 11) * 0.9) + Math.floor(by / 11) * 3;
+      var bx = x - bh + 1 + Math.floor(hash(b + 90) * (bh * 2 - 2));
+      g.fillStyle = (Math.floor(t * 3) + b) % 3 ? LIGHTS[b % LIGHTS.length] : "#2a4a3a";
+      g.fillRect(bx, y + by, 2, 2);
+    }
+    var glow = 0.6 + Math.sin(t * 4) * 0.4; // star on top
+    g.fillStyle = "#ffd86b"; g.fillRect(x - 1, y - 4, 2, 5); g.fillRect(x - 3, y - 2, 6, 1);
+    g.globalAlpha = glow * 0.5; g.fillStyle = "#fff6c0"; g.fillRect(x - 3, y - 5, 6, 6); g.globalAlpha = 1;
+  }
+
+  function sceneChristmas(t) {
+    sky([[0, "#06101f"], [0.65, "#123a5a"], [1, "#2a5a7a"]]);
+    drawStars("#ffffff", "#5a7a9a");
+    disc(262, 26, 13, "#f6f2d8"); disc(258, 23, 3, "#e4dfc0"); disc(266, 30, 2, "#e4dfc0");
+    // sleigh and reindeer crossing the moon now and then
+    var cyc = 11, ph = t % cyc;
+    if (ph < 6) {
+      var sx = W + 20 - ph * 75, sy = 20 + Math.sin(ph * 2) * 5;
+      g.fillStyle = "#c9a26b"; g.fillRect(Math.round(sx + 8), Math.round(sy + 4), 22, 1); // reins
+      blit(REINDEER[Math.floor(t * 8) % 2], sx, sy, 1);
+      blit(REINDEER[(Math.floor(t * 8) + 1) % 2], sx + 12, sy + 1, 1);
+      blit(SLEIGH, sx + 26, sy - 1, 1);
+      if (frame % 2 === 0) sparkles.push({ x: sx + 44, y: sy + 6, c: LIGHTS[frame % LIGHTS.length], life: 1 });
+    }
+    if (sparkles.length > 40) sparkles.shift();
+    sparkles.forEach(function (p) {
+      p.life -= 0.03; p.y += 0.1;
+      if (p.life <= 0) return;
+      g.globalAlpha = Math.max(0, p.life); g.fillStyle = p.c; g.fillRect(Math.round(p.x), Math.round(p.y), 1, 1);
+    });
+    g.globalAlpha = 1;
+    // snowy hills and a little town
+    g.fillStyle = "#d8e6f4";
+    for (var hx = 0; hx < W; hx += 2) g.fillRect(hx, 88 + Math.sin(hx * 0.03) * 5, 2, H);
+    snowRoof(20, 78, 24, 14, "#7a2a2a", "#3a1a1a");
+    snowRoof(60, 82, 18, 11, "#2a4a6a", "#1a2a3a");
+    snowRoof(200, 80, 22, 13, "#2a5a3a", "#1a3a2a");
+    snowRoof(236, 84, 16, 10, "#6a4a2a", "#3a2a1a");
+    g.fillStyle = "#f4f8ff";
+    for (var gx = 0; gx < W; gx += 2) g.fillRect(gx, 96 + Math.sin(gx * 0.05 + 2) * 3, 2, H);
+    tree(150, 58, t);
+    blit(SNOWMAN, 280, 82, 1.5);
+    // string of lights across the top
+    for (var lx = 0; lx < W; lx += 10) {
+      var ly = 3 + Math.round(Math.sin(lx * 0.07) * 2 + 2);
+      g.fillStyle = "#123a2a"; g.fillRect(lx, ly - 1, 10, 1);
+      g.fillStyle = (Math.floor(t * 2) + lx / 10) % 2 ? LIGHTS[(lx / 10) % LIGHTS.length] : "#1a2a2a";
+      g.fillRect(lx + 4, ly, 2, 3);
+    }
+    // falling snow
+    g.fillStyle = "#ffffff";
+    flakes.forEach(function (f) {
+      var y = (f.y + t * 14 * f.s) % (H + 4) - 2;
+      var x = (f.x + Math.sin(t * 1.3 + f.d) * 6 + W) % W;
+      g.fillRect(Math.round(x), Math.round(y), f.s > 1 ? 2 : 1, f.s > 1 ? 2 : 1);
+    });
+  }
+
+  var SCENES = { web: sceneWeb, stick: sceneStick, armor: sceneArmor, lab: sceneLab, unicorn: sceneUnicorn, idol: sceneIdol, speed: sceneSpeed, christmas: sceneChristmas };
   var frame = 0;
   var t0 = performance.now();
   function draw(now) {
@@ -879,7 +1014,7 @@
     note.className = "theme-note";
     note.textContent = th.note;
     b.appendChild(dots); b.appendChild(name); b.appendChild(note);
-    b.addEventListener("click", function () { setTheme(th.id); sound.blip(); });
+    b.addEventListener("click", function () { setTheme(th.id, true); sound.blip(); });
     themeButtons.push({ id: th.id, button: b });
     list.appendChild(b);
   });
@@ -920,10 +1055,16 @@
     });
   });
 
-  function setTheme(id) {
+  // byPlayer: the player picked it, so save it (and, in a holiday season, keep it over the holiday theme).
+  function setTheme(id, byPlayer) {
     theme = themeDef(id).id;
     document.documentElement.setAttribute("data-theme", theme);
-    try { localStorage.setItem(THEME_KEY, theme); } catch (e) { /* ignore */ }
+    if (byPlayer) {
+      try {
+        localStorage.setItem(THEME_KEY, theme);
+        if (HOLIDAY) localStorage.setItem(SEASON_KEY, HOLIDAY.year);
+      } catch (e) { /* ignore */ }
+    }
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", themeDef(theme).bar);
     armorTrail.length = 0; sparkles.length = 0;
@@ -935,10 +1076,10 @@
     Array.prototype.forEach.call(stickBox.children, function (row) { row.hidden = row.getAttribute("data-theme-option") !== theme; });
     stickBox.hidden = !THEME_OPTIONS[theme];
   }
-  setTheme(theme);
+  setTheme(theme, false);
   window.ArcadeThemes = { // used by the setup wizard (welcome.js)
     list: THEMES.map(function (t) { return { id: t.id, name: t.name, note: t.note, dots: t.dots.slice() }; }),
     current: function () { return theme; },
-    set: function (id) { setTheme(id); },
+    set: function (id) { setTheme(id, true); },
   };
 })();
