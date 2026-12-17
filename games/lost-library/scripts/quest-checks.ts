@@ -1,5 +1,5 @@
 /*
- * Checks every quest (scripts/check-rules.ts runs them for all five):
+ * Checks every quest (scripts/check-rules.ts runs them for all seven):
  *   map data, solvability from a fresh save (every wing from its entrance with nothing in hand, the
  *   whole quest, collect-everything; K-2 and grade 3+ rules), each wing's item is really needed,
  *   timed puzzles are solvable at twice the real walking time, no softlock after random play, doors
@@ -172,7 +172,14 @@ export function checkQuest(q: QuestDef, check: Check, opts: { fuzz?: number } = 
   }
   check(q.areas[q.hub].rooms.some((r) => r.warp?.area === q.final && r.sealed), () => `${tag}: the final gate is sealed`);
   check(new Set(q.wings.map((w) => q.areas[w].item)).size === q.wings.length, () => `${tag}: different items`);
-  check(new Set(q.wings.map((w) => q.areas[w].subject)).size === q.wings.length, () => `${tag}: different subjects`);
+  // Each wing asks something different: its own subject, or (a one-topic quest like The Wave Lab) its own skills.
+  const asks = (w: string) => { const a = q.areas[w]; return a.topic ? `${a.topic}:${(a.skills ?? []).join(",")}` : String(a.subject); };
+  check(new Set(q.wings.map(asks)).size === q.wings.length, () => `${tag}: different subjects (or topic skills)`);
+  if (q.wings.some((w) => q.areas[w].topic)) {
+    check(q.wings.every((w) => (q.areas[w].skills?.length ?? 0) > 0), () => `${tag}: topic wings need their skills`);
+    const all = q.wings.flatMap((w) => q.areas[w].skills ?? []);
+    check(new Set(all).size === all.length, () => `${tag}: wings share a skill`);
+  }
   check(Object.values(q.guardians).every((g) => g.need >= 3 && g.intro.length > 40 && g.win.length > 20), () => `${tag}: guardian texts`);
   check(q.guardians[q.areas[q.final].guardian ?? ""]?.need >= 4, () => `${tag}: the final guardian needs 4 right answers`);
   check(q.books.length === q.wings.length * 2 + 1 && new Set(q.books.map((b) => b.id)).size === q.books.length && q.books.every((b) => b.fact.length > 30 && /[.!"]$/.test(b.fact)), () => `${tag}: treasures with facts`);

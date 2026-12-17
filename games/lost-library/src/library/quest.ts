@@ -46,6 +46,7 @@
  * Pure data + tiny helpers (no DOM), so scripts/check-rules.ts can load it under tsx.
  */
 import type { Subject } from "../kit/types";
+import type { FocusTopicId } from "./focus";
 
 export const COLS = 20;
 export const ROWS = 12;
@@ -131,6 +132,14 @@ export interface AreaDef {
   /** Short HUD / map label. */
   short: string;
   subject: Subject | null;
+  /**
+   * MIXED only: the area's Question Doors and guardian ask this one topic (e.g. "waves") instead of
+   * the whole subject (null subject + a topic: the final room asks that topic too). A grade that
+   * doesn't offer the topic gets the subject (or, for the final room, every subject) as usual.
+   */
+  topic?: FocusTopicId;
+  /** With `topic`: the skills this area leans on (used when the grade has at least 6 of them). */
+  skills?: string[];
   item: string | null;
   /** Where a player starts (and comes back to after running out of hearts). */
   start: Place;
@@ -173,7 +182,7 @@ export interface Book {
   fact: string;
 }
 
-export type Theme = "library" | "sea" | "clock" | "volcano" | "museum";
+export type Theme = "library" | "sea" | "clock" | "volcano" | "museum" | "wavelab" | "market";
 
 export interface QuestDef {
   id: string;

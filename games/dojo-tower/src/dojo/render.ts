@@ -1937,6 +1937,53 @@ function drawLook(r: Rect, L: BossLook, pose: BossPose, flashWhite: boolean, t: 
       r(10, -28 + bob + sp, 1, 1, W("#2a8a3a"));
       r(11, -29 + bob + sp, 1, 1, W("#2a8a3a"));
       break;
+    // ---- the Waves masters' props
+    case "surfboard":
+      r(9, -46 + bob, 4, 40, W(trim));
+      r(10, -48 + bob, 2, 2, W(trim));
+      r(10, -44 + bob, 2, 36, W(robe2));
+      r(10, -30 + bob, 2, 3, W(C.white));
+      break;
+    case "tuningfork":
+      r(8, -42 + bob, 1, 12, W("#c0c8d8"));
+      r(12, -42 + bob, 1, 12, W("#c0c8d8"));
+      r(8, -30 + bob, 5, 1, W("#c0c8d8"));
+      r(10, -29 + bob, 1, 7, W("#8a92a8"));
+      // little sound arcs that pulse
+      r(5 - sp, -40 + bob, 1, 4, W(trim));
+      r(15 + sp, -40 + bob, 1, 4, W(trim));
+      break;
+    case "prism":
+      for (let i = 0; i < 6; i++) r(10 - i, -36 + i * 2 + bob, 2 + i * 2, 2, W("#d8f0ff"));
+      r(9, -34 + bob, 2, 8, W("#ffffff"));
+      // the rainbow fanning out of it
+      r(16, -30 + bob, 4, 1, W("#e3262f"));
+      r(16, -29 + bob, 4, 1, W("#ff8a3d"));
+      r(16, -28 + bob, 4, 1, W("#ffd23f"));
+      r(16, -27 + bob, 4, 1, W("#5fbf4a"));
+      r(16, -26 + bob, 4, 1, W("#2456e8"));
+      r(16, -25 + bob, 4, 1, W("#7a3ac4"));
+      break;
+    case "slinky":
+      for (let i = 0; i < 6; i++) r(6 + i * 2 + (i % 2 ? sp : 0), -32 + bob, 1, 8, W(i % 2 ? trim : "#c0c8d8"));
+      r(6, -24 + bob, 12, 1, W(robe2));
+      break;
+    case "mirror":
+      r(6, -38 + bob, 10, 13, W(wood));
+      r(7, -37 + bob, 8, 11, W("#bfefff"));
+      r(8, -36 + bob, 2, 4, W(C.white));
+      r(10, -25 + bob, 2, 6, W(wood));
+      break;
+    case "rainbow":
+      r(9, -40 + bob, 2, 38, W(wood));
+      r(5, -48 + bob, 10, 2, W("#e3262f"));
+      r(4, -46 + bob, 2, 4, W("#ff8a3d"));
+      r(14, -46 + bob, 2, 4, W("#ff8a3d"));
+      r(6, -46 + bob, 8, 2, W("#ffd23f"));
+      r(7, -44 + bob, 6, 2, W("#5fbf4a"));
+      r(8, -42 + bob, 4, 2, W("#2456e8"));
+      r(9, -41 + bob - sp, 2, 1, W(C.white));
+      break;
     case "globe":
       r(6, -34 + bob, 9, 9, W("#2456e8"));
       r(7, -32 + bob, 3, 3, W("#5fbf4a"));

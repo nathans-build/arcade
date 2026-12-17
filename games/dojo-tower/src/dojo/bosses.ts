@@ -1,6 +1,6 @@
 import type { Subject } from "../kit/types";
 import { FLOOR_THEMES, type FloorTheme, type Topic } from "./floors";
-import type { FocusChoice, FocusTopicId } from "./focus";
+import type { FocusChoice, FocusTopicId, TopicChoice } from "./focus";
 
 /*
  * Dojo Tower's floor masters. Every subject has a roster of ten (nine masters and a grand master for
@@ -24,7 +24,8 @@ export type BossProp =
   | "quill" | "abacus" | "gavel" | "pendulum" | "brush" | "tally" | "pie" | "protractor" | "timessign" | "scales"
   | "bamboo" | "slate" | "staff" | "fan" | "magnifier" | "volcano" | "cloud" | "magnet" | "leaf" | "telescope"
   | "flask" | "bone" | "atom" | "pencil" | "book" | "comma" | "scroll" | "drum" | "map" | "ruler" | "coin"
-  | "compass" | "apple" | "hourglass" | "ballot" | "globe";
+  | "compass" | "apple" | "hourglass" | "ballot" | "globe"
+  | "surfboard" | "tuningfork" | "prism" | "slinky" | "mirror" | "rainbow";
 
 export interface BossLook {
   /** One of the five original hand-drawn masters (drawn as before). */
@@ -51,6 +52,11 @@ export interface Boss {
   hall: string;
   /** Topics this master is best at (topic runs meet these first). Empty: any. */
   topics: FocusTopicId[];
+  /**
+   * A generated topic's skills this master asks (Unit rates & percents: each master owns a part of the
+   * unit, in the unit's order). Undefined: any skill of the run's topic.
+   */
+  skills?: string[];
   look: BossLook;
   /** Said when the master arrives. */
   intro: string;
@@ -382,6 +388,177 @@ const SKYBRUSH = boss("skybrush", "GRANDMASTER SKYBRUSH", "mixed", "SKY DOJO", [
   ["Thunder and lightning! Nice hit!", "Ho ho! Your brain is sky-high!"],
   ["You are the Master of the Tower!", "The sky bows to you. Well done!"]);
 
+// ------------------------------------------------------------------ SCIENCE: WAVES (grade 6 PS.6.3)
+// The Waves topic gets its own ten masters (light, sound, water and seismic waves), so a Waves climb
+// meets a whole tower of wave experts. They are science masters; only a Waves run meets them.
+
+const W = ["waves"] as FocusTopicId[];
+
+const CREST = boss("crest", "CAPTAIN CREST", "science", "CREST COVE", W,
+  look({ body: "coat", head: "human", hat: "tricorn", prop: "surfboard", robe: "#1a8a9a", robe2: "#0e5a6a", trim: "#f2f4ff", skin: SKIN2, size: 1.5 }),
+  "Surf's up! Ride my waves if you can!",
+  ["Wipeout! Blocked!", "That answer got washed away!"],
+  ["Whoa! You caught a big one!", "Totally tubular hit!"],
+  ["I'm all washed up! Climb on!", "You rode the wave. Go on up!"]);
+
+const DECIBEL = boss("decibel", "MAESTRO DECIBEL", "science", "ECHO HALL", W,
+  look({ body: "robe", head: "human", hat: "wig", prop: "tuningfork", robe: "#2a2a4a", robe2: "#1a1a30", trim: "#ffd23f", hair: "#f2f4ff", size: 1.45 }),
+  "Listen closely... ding-g-g-g!",
+  ["Off-key! Blocked!", "Your answer fell flat!"],
+  ["Bravo! Right on pitch!", "That hit was music!"],
+  ["You hit every note! Encore!", "The concert is yours. Climb!"]);
+
+const LUMEN = boss("lumen", "LADY LUMEN", "science", "PRISM PAVILION", W,
+  look({ body: "robe", head: "human", hat: "crown", prop: "prism", robe: "#f2f4ff", robe2: "#c0c8d8", trim: "#ff6fb5", skin: SKIN3, hair: "#1b1b2a", size: 1.45 }),
+  "Let me shed some light on you!",
+  ["Refracted away! Blocked!", "That answer is in the dark!"],
+  ["Dazzling! Nice hit!", "A brilliant beam of a hit!"],
+  ["You outshine me! Go on up.", "All the colors bow to you!"]);
+
+const SPRINGS = boss("springs", "DOCTOR SPRINGS", "science", "SLINKY LAB", W,
+  look({ body: "coat", head: "human", hat: "goggles", prop: "slinky", robe: "#e8e8f0", robe2: "#b8b8c8", trim: "#e3262f", hair: "#c05a2a", size: 1.4 }),
+  "Squeeze, stretch, squeeze... boing!",
+  ["Compressed! Blocked!", "That answer sprang a leak!"],
+  ["Boing! Nice hit!", "You pushed that one along!"],
+  ["I'm all stretched out! Pass!", "Spring forward. You win!"]);
+
+const AMP_OWL = boss("ampowl", "THE AMPLITUDE OWL", "science", "AMPLITUDE ATTIC", W,
+  look({ body: "robe", head: "owl", hat: "mortarboard", prop: "ruler", robe: "#6a4a2a", robe2: "#4a321a", trim: "#9ae8ff", size: 1.5 }),
+  "Whoo measures waves best? Me!",
+  ["Whoo-oops! Blocked!", "Measure again, young one!"],
+  ["Hoot! A tall-wave hit!", "Whoo-wee! Big energy!"],
+  ["You measure up! Fly on!", "Whoo knew? You win!"]);
+
+const SEISMO = boss("seismo", "SERGEANT SEISMO", "science", "QUAKE QUARRY", W,
+  look({ body: "armor", head: "bear", hat: "helmet", prop: "scroll", robe: "#7a5a3a", robe2: "#523a22", trim: "#ff8a3d", size: 1.65 }),
+  "Rumble! Feel my P waves coming!",
+  ["Shaken off! Blocked!", "Not on my seismograph!"],
+  ["Ka-rumble! Nice hit!", "That one shook me up!"],
+  ["The ground is calm. You win!", "Aftershock: you pass! Go!"]);
+
+const ECHO_FOX = boss("echofox", "THE ECHO FOX", "science", "ECHO CANYON", W,
+  look({ body: "robe", head: "fox", hat: "hood", prop: "drum", robe: "#c05a2a", robe2: "#8a3a18", trim: "#f2f4ff", size: 1.4 }),
+  "Hello-lo-lo! Can you hear me-me-me?",
+  ["Bounced back! Blocked!", "Echo says: nope-nope-nope!"],
+  ["Boom-boom! Nice hit!", "That hit came back twice!"],
+  ["You win-win-win! Climb on!", "My canyon goes quiet. Pass!"]);
+
+const FREQUENCY = boss("frequency", "COUNT FREQUENCY", "science", "FREQUENCY FORT", W,
+  look({ body: "robe", head: "human", hat: "tophat", prop: "pendulum", robe: "#3a1a5a", robe2: "#26103e", trim: "#5ff0ff", skin: "#f6dcc0", size: 1.55 }),
+  "One wave, two waves, three! Ha ha!",
+  ["Wrong frequency! Blocked!", "Tune in and try again!"],
+  ["Ah! A high-frequency hit!", "You counted that one right!"],
+  ["You've out-counted the Count!", "Hertz so good! You pass!"]);
+
+const MIRROR = boss("mirror", "MADAM MIRROR", "science", "MIRROR MAZE", W,
+  look({ body: "robe", head: "human", hat: "bun", prop: "mirror", robe: "#2456e8", robe2: "#163a9a", trim: "#c0c8d8", skin: SKIN, hair: "#ffd23f", size: 1.45 }),
+  "Mirror, mirror... who's the smartest?",
+  ["Reflected right back! Blocked!", "Same angle, wrong answer!"],
+  ["A shining, gleaming hit!", "You saw right through me!"],
+  ["It's you! You're the smartest!", "My maze is solved. Climb!"]);
+
+const SPECTRUM = boss("spectrum", "PROFESSOR SPECTRUM", "science", "SPECTRUM SUMMIT", W,
+  look({ body: "robe", head: "human", hat: "wizard", prop: "rainbow", robe: "#1a1a3a", robe2: "#0e0e24", trim: "#ff6fb5", hair: "#f2f4ff", size: 1.8 }),
+  "Radio to gamma, I know every wave!",
+  ["Off the spectrum! Blocked!", "Wrong wavelength, my friend!"],
+  ["Gamma-blast! Nice hit!", "A full-spectrum hit!"],
+  ["You are the Wave Master!", "Every wave bows to you. Bravo!"]);
+
+// ------------------------------------------------------------------ MATH: UNIT RATES & PERCENTS (Math 6 Unit 3)
+// The Unit rates & percents topic (docs/math6-unit3.md) gets its own ten masters. Each one asks one part
+// of the unit, in order: A estimating, B units, C rates and pace, D percents, E Paint the Room, then
+// the 7th-grade bridge (scale), Math 6 Plus (NC.7.RP.1, NC.7.RP.2) and a grand master who asks it all.
+// The first eight are the masters of Dojo Tower: Rates & Percents (games/dojo-rates), shortened to fit here.
+
+const UR = ["unitrates"] as FocusTopicId[];
+const withSkills = (b: Boss, skills: string[] | undefined): Boss => ({ ...b, skills });
+
+const SKYLINE = withSkills(boss("skyline", "CAPTAIN SKYLINE", "math", "SKYSCRAPER LOOKOUT", UR,
+  look({ body: "coat", head: "human", hat: "helmet", prop: "telescope", robe: "#c45a1a", robe2: "#8a3e10", trim: "#ffd23f", skin: SKIN2, size: 1.55 }),
+  "How many windows on THIS tower? Estimate!",
+  ["Way off the skyline! Blocked!", "Scale it up the right way!"],
+  ["Ooh! A sky-high estimate!", "That reached the top floor!"],
+  ["Your estimates tower over me!", "I see it from up here: you win!"]),
+  ["Estimating with rates", "Choosing sensible units"]);
+
+const MEASURE = withSkills(boss("measure", "MADAM MEASURE", "math", "UNIT SWAP SHOP", UR,
+  look({ body: "robe", head: "human", hat: "beret", prop: "ruler", robe: "#2a8a8a", robe2: "#1c6060", trim: "#ffd23f", hair: "#1b1b2a", skin: SKIN3, size: 1.4 }),
+  "Inches, feet, quarts... swap them all!",
+  ["Wrong unit! Blocked!", "Bigger unit, smaller number!"],
+  ["Ouch! Measured perfectly!", "A conversion combo!"],
+  ["You've got my measure! Go on.", "Every unit bows to you!"]),
+  ["Converting units"]);
+
+const MARIGOLD = withSkills(boss("marigold", "MERCHANT MARIGOLD", "math", "DEAL OR STEAL BAZAAR", UR,
+  look({ body: "coat", head: "human", hat: "tophat", prop: "coin", robe: "#7a2a8a", robe2: "#521c60", trim: "#ffd23f", hair: "#c8502a", size: 1.6 }),
+  "Two sizes, two prices. Which is the deal?",
+  ["No sale! Blocked!", "Check the price for ONE!"],
+  ["Oof! You found the better deal!", "A bargain-sized hit!"],
+  ["You out-shopped me! Climb on!", "Best deal in the tower: YOU!"]),
+  ["Comparing speeds and prices", "Two unit rates from one ratio", "Same rate? (equivalent ratios)"]);
+
+const QUICKSTEP = withSkills(boss("quickstep", "RACER QUICKSTEP", "math", "RACE DAY TRACK", UR,
+  look({ body: "gi", head: "human", hat: "goggles", prop: "hourglass", robe: "#e3262f", robe2: "#a01a22", trim: "#f2f4ff", skin: SKIN2, hair: "#3b2a1a", size: 1.45 }),
+  "Miles per hour or minutes per mile? Race!",
+  ["Too slow! Blocked!", "Lower pace is FASTER!"],
+  ["Whoa! You lapped me!", "A speedy combo!"],
+  ["You win by a mile! Go on.", "Out-paced! Climb on!"]),
+  ["Speed vs. pace", "Multi-step rate problems"]);
+
+const PCT_PANDA = withSkills(boss("percentpanda", "THE PER-CENT PANDA", "math", "HUNDRED-STEP GARDEN", UR,
+  look({ body: "beast", head: "panda", hat: "headband", prop: "scroll", robe: "#f2f4ff", robe2: "#1b1b2a", trim: "#ffd23f", size: 1.55 }),
+  "Everything here is out of 100! Ready?",
+  ["Not per hundred! Blocked!", "Bamboo-zled! Check the tape."],
+  ["Oof! One hundred percent!", "A perfect-percent hit!"],
+  ["You've got 100% of my respect!", "Panda-monium! You win!"]),
+  ["Percent as a rate per 100", "Percents on double number lines", "Percents with tape diagrams", "Benchmark percents"]);
+
+const MARKDOWN = withSkills(boss("markdown", "MADAM MARKDOWN", "math", "MALL RUSH ARCADE", UR,
+  look({ body: "coat", head: "human", hat: "bun", prop: "scales", robe: "#c42a6a", robe2: "#8a1a4a", trim: "#ffd23f", hair: "#1b1b2a", skin: SKIN, size: 1.55 }),
+  "Sale! Tax! Tip! What do you REALLY pay?",
+  ["Not the final price! Blocked!", "You're not done yet!"],
+  ["Ka-ching! Exact change!", "Ouch! Discount combo!"],
+  ["Sold! You win the mall!", "Checkout complete. Climb on!"]),
+  ["Percent of a number (find the part)", "Find the whole", "Find the percent", "Discounts, tax, and tips (two-step)"]);
+
+const BRUSHSTROKE = withSkills(boss("brushstroke", "MAESTRO BRUSHSTROKE", "math", "PAINT THE ROOM STUDIO", UR,
+  look({ body: "coat", head: "human", hat: "headband", prop: "brush", robe: "#3a8ac8", robe2: "#265e8a", trim: "#ffd23f", skin: SKIN, hair: "#f2f4ff", size: 1.5 }),
+  "Walls, doors, coats, cans and tax. Paint!",
+  ["A drip! Blocked!", "Round the gallons UP!"],
+  ["A masterpiece of a hit!", "Fresh coat of combo!"],
+  ["The room is painted! Climb on!", "Every wall bows to you!"]),
+  ["Multi-step project (Painting a Room)"]);
+
+const SCALEUP = withSkills(boss("scaleup", "THE SCALE-UP SENSEI", "math", "COPY ROOM", UR,
+  look({ body: "armor", head: "owl", hat: "none", prop: "magnifier", robe: "#4a3a8a", robe2: "#2e2460", trim: "#9ae8ff", hair: "#8a6a4a", size: 1.5 }),
+  "150 percent! 200! Can you scale with me?",
+  ["Out of scale! Blocked!", "Area scales by factor SQUARED!"],
+  ["Hoo! A scaled-up hit!", "Double the size, double combo!"],
+  ["You scaled my floor! Go on.", "Seventh grade, here you come!"]),
+  ["Bridge: scale factors"]);
+
+const PROPORTION = withSkills(boss("proportion", "PROFESSOR PROPORTION", "math", "PROPORTION PAGODA", UR,
+  look({ body: "coat", head: "human", hat: "mortarboard", prop: "slate", robe: "#1a6a3a", robe2: "#0e4a26", trim: "#ffd23f", skin: SKIN3, hair: "#f2f4ff", size: 1.55 }),
+  "Math 6 PLUS! Is it proportional? Prove it!",
+  ["Not constant! Blocked!", "Check y divided by x!"],
+  ["Ah! A constant-ratio hit!", "Through the origin! Nice!"],
+  ["k is for KNOCKOUT. You win!", "Proportionally perfect! Go!"]),
+  ["Plus: unit rates with fractions", "Plus: constant of proportionality", "Plus: proportional or not?"]);
+
+const RATE_SHOGUN = withSkills(boss("rateshogun", "THE UNIT RATE SHOGUN", "math", "UNIT RATE SUMMIT", UR,
+  look({ body: "armor", head: "human", hat: "crown", prop: "staff", robe: "#8a1a1a", robe2: "#5a0e0e", trim: "#ffd23f", skin: SKIN2, hair: "#1b1b2a", size: 1.85 }),
+  "Rates, percents, PLUS! Show me ALL of it!",
+  ["Per one, student! Blocked!", "Read the question again!"],
+  ["A rate-tastic hit!", "One hundred percent power!"],
+  ["You are the Unit Rate Master!", "The summit bows to you!"]),
+  undefined);
+
+/** The Unit rates & percents topic's ten masters (floor order follows the unit); the last is its grand master. */
+export const UNIT_RATES_ROSTER: Boss[] = [SKYLINE, MEASURE, MARIGOLD, QUICKSTEP, PCT_PANDA, MARKDOWN, BRUSHSTROKE, SCALEUP, PROPORTION, RATE_SHOGUN];
+
+/** The Waves topic's ten masters; the last is its grand master on floor 10. */
+export const WAVES_ROSTER: Boss[] = [CREST, DECIBEL, LUMEN, SPRINGS, AMP_OWL, SEISMO, ECHO_FOX, FREQUENCY, MIRROR, SPECTRUM];
+
 // ------------------------------------------------------------------ rosters
 
 /** Ten masters per subject; the last one is the grand master of floor 10. */
@@ -396,7 +573,14 @@ export const ROSTERS: Record<Subject, Boss[]> = {
 export const MIXED_ROSTER: Boss[] = [WORDWHIRL, ABACUS, GAVEL, MOMENTUM, INKMASTER, SPELLSALOT, PROTRACTOR, SENATOR, MAGNET, SKYBRUSH];
 
 /** Every master in the game (each once). */
-export const ALL_BOSSES: Boss[] = [...new Set([...MIXED_ROSTER, ...Object.values(ROSTERS).flat()])];
+export const ALL_BOSSES: Boss[] = [...new Set([...MIXED_ROSTER, ...Object.values(ROSTERS).flat(), ...WAVES_ROSTER, ...UNIT_RATES_ROSTER])];
+
+/** The roster a choice meets before topic sorting: Waves and Unit rates & percents have their own; otherwise the subject's. */
+export function rosterFor(subject: Subject, topic: TopicChoice): Boss[] {
+  if (subject === "science" && topic === "waves") return WAVES_ROSTER;
+  if (subject === "math" && topic === "unitrates") return UNIT_RATES_ROSTER;
+  return ROSTERS[subject];
+}
 
 const TOPIC_SUBJECT: Record<Topic, Subject | null> = { ela: "ela", math: "math", civics: "social", forces: "science", mixed: null };
 
@@ -418,13 +602,13 @@ export interface FloorPlan {
 /**
  * The ten floors for a choice: MIXED gets the MIXED roster; one subject gets that subject's roster;
  * one topic gets the subject's roster with the masters who know that topic first (the grand master
- * always guards floor 10).
+ * always guards floor 10). Science: Waves has its own ten wave masters (WAVES_ROSTER).
  */
 export function towerPlan(choice: FocusChoice): FloorPlan[] {
   let roster: Boss[];
   if (choice.subject === "mixed") roster = MIXED_ROSTER;
   else {
-    const all = ROSTERS[choice.subject];
+    const all = rosterFor(choice.subject, choice.topic);
     const body = all.slice(0, -1);
     if (choice.topic !== "all") {
       const t = choice.topic;

@@ -44,6 +44,8 @@ block / hit / defeat lines.
 | Science | Doctor Momentum, Professor Petri, Captain Magma, The Weather Witch, Major Magnet, Granny Greenleaf, Commander Comet, Baron Bubbles, Doctor Dina Bones, **Professor Quark** |
 | ELA | Madame Wordwhirl, Sir Spellsalot, The Grammar Goblin, Captain Comma, Lady Rhymesworth, The Plot Twister, Baron Vocabulon, Professor Paragraph, Sumo Syllable, **The Grand Lexicon** |
 | Social Studies | Judge Gavel-Fist, The Map Monk, Professor Timeline, Madam Market, Captain Compass, Senator Scroll, Barter Bear, Grandpa Chronicle, Mayor Ballot, **Chancellor Globe** |
+| Math: **Unit rates & percents** topic | Captain Skyline (A), Madam Measure (B), Merchant Marigold (C: prices), Racer Quickstep (C: pace), The Per-Cent Panda (D), Madam Markdown (D: part/whole/percent, sales), Maestro Brushstroke (E: Paint the Room), The Scale-Up Sensei (bridge), Professor Proportion (**Math 6 Plus**), **The Unit Rate Shogun** |
+| Science: **Waves** topic | Captain Crest, Maestro Decibel, Lady Lumen, Doctor Springs, The Amplitude Owl, Sergeant Seismo, The Echo Fox, Count Frequency, Madam Mirror, **Professor Spectrum** |
 | MIXED | the table above |
 
 Civics by grade band: K–2 rules, community helpers, leaders and voting; 3–5 the three branches, state and local
@@ -68,13 +70,33 @@ visit (ignored, with a short note, if the grade doesn't offer it); `?subject=sci
 | Math | Numbers & operations (`numbers`) | K–8 |
 | | Factors, multiples, GCF & LCM (`factors`) | 4–7 |
 | | Ratios & rates (`ratios`) | 6–8 |
+| | Unit rates & percents, Math 6 Unit 3 (`unitrates`) | 6–7 |
 | | Fractions & decimals (`fractions`) | 3–7 |
 | | Algebra & equations (`algebra`) | 6–12 |
 | | Geometry, area & volume (`geometry`) | K–1, 3–12 |
 | Science | Life (`life`), Earth & space (`earth`), Physical (`physical`) | K–12 |
+| | Waves: light, sound & water (`waves`) | 3, 5–8 (written for grade 6) |
 | ELA | Reading (`reading`), Grammar & words (`grammar`) | K–12 |
 | | Phonics & spelling (`phonics`) | K–3 |
 | Social Studies | Civics & government (`civics`), History (`history`), Geography (`geography`), Economics (`economics`) | K–12 |
+
+**Unit rates & percents (Math 6 Unit 3 + Math 6 Plus).** The source of truth is
+[`docs/math6-unit3.md`](../../docs/math6-unit3.md). Every question is generated fresh with computed answers
+and mistake-based wrong choices. `src/dojo/unit3.ts` has the unit's 18 skill tags and is identical to Dojo
+Tower: Rates & Percents' copy. `src/dojo/plus6.ts` is the Math 6 Plus layer: NC.7.RP.1 unit rates with
+fractions and NC.7.RP.2 proportional relationships. `src/dojo/rates6.ts` combines them into a deck that can
+be limited to some skills. Each of the topic's ten masters (`UNIT_RATES_ROSTER`) asks only its own part of
+the unit (`Boss.skills`, passed through `TopicDecks.draw`), in order: A, B, C, C, D, D, E, bridge, Plus. The
+grand master on floor 10 asks everything. Unit 3 items don't move the adaptive math level.
+
+**Waves (grade 6, NC PS.6.3).** The source of truth is [`docs/science6-waves.md`](../../docs/science6-waves.md).
+`src/dojo/waves.ts` has 66 grade 6 items across eight skills: wave basics, wave properties, particles in waves
+(transverse and longitudinal, compressions), water waves, seismic waves, sound and hearing, light and the EM
+spectrum, and light and sight. At least 30 of them are quick items for gold scrolls. The same file is in
+Quest of the Lost Library (its Quest 6, The Wave Lab). Waves cuts across the other topics: the kit's wave items
+(PS.2.2 sound, PS.4.3 light, PS.6.3, PS.Phy.7) stay in Physical science and also count as Waves (`inTopic`), and
+the grade 6 set is only used by Waves, so other science runs are unchanged. A Waves climb meets its own ten wave
+masters (`WAVES_ROSTER`, with new props: surfboard, tuning fork, prism, spring toy, mirror and rainbow staff).
 
 Questions are sorted into topics by their NC code and skill (`src/dojo/focus.ts`, `classifyTopic`): math by domain
 (RP ratios; NF and fraction/decimal NS/NBT skills fractions; OA/NBT/CC/NS numbers; factors, multiples, primes, GCF/LCM

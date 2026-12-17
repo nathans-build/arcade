@@ -11,7 +11,7 @@ import {
   type Question,
 } from "@/kit";
 import { CIVICS } from "./civics";
-import { FocusCatalog, FocusDeck, validateFocus, type FocusChoice } from "./focus";
+import { FocusCatalog, FocusDeck, isUnitRateItem, validateFocus, type FocusChoice } from "./focus";
 import { FORCES, FORCE_SKILL } from "./forces";
 import type { Topic } from "./floors";
 import { bandOf, type Band } from "./qmake";
@@ -118,10 +118,12 @@ export class TopicDecks {
     return q ? deal(q) : null;
   }
 
-  draw(topic: Topic, quick: boolean): DealtQuestion {
+  /** `skills`: the floor master's own part of a generated topic (Unit rates & percents); others ignore it. */
+  draw(topic: Topic, quick: boolean, skills?: readonly string[]): DealtQuestion {
     if (this.focus) {
-      const q = this.focus.draw(quick);
-      if (q.subject === "math") markAdaptive(q, this.grade);
+      const q = this.focus.draw(quick, skills);
+      // Fixed-grade Unit 3 items don't move the adaptive math level.
+      if (q.subject === "math" && !isUnitRateItem(q)) markAdaptive(q, this.grade);
       return deal(q);
     }
     if (topic === "mixed") {
