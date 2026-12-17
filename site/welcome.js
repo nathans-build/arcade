@@ -107,7 +107,7 @@
 
   function stepName() {
     body.appendChild(el("h2", "wizard-title", "Hi! What's your name?")).id = "wizard-title";
-    body.appendChild(el("p", "hint", "It goes on your arcade, like \"Nathan's Arcade\". A nickname is great."));
+    body.appendChild(el("p", "hint", "It goes on your arcade, like \"Ace's Arcade\". A nickname is great."));
     var input = el("input", "text-input wide");
     input.type = "text"; input.maxLength = 20; input.autocomplete = "off"; input.spellcheck = false;
     input.setAttribute("aria-label", "Your name");

@@ -1,6 +1,6 @@
 // SpiderBen10's Arcade — players on this device. Plain JS, no build step.
 //
-// Each player has a name and an arcade name ("Nathan's Arcade"). Everything else a player
+// Each player has a name and an arcade name ("Ace's Arcade"). Everything else a player
 // owns is ordinary localStorage that the menu and the games already use: grade, theme,
 // adaptive math, read aloud, favorites, and every game's progress, scores and saves.
 // Those keys always hold the *active* player's values. Switching players files the current
